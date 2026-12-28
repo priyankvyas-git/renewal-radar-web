@@ -1,0 +1,1 @@
+export default function Home() { return <main><p className="eyebrow">RENEWAL RADAR</p><h1>Keep every renewal<br/>on your radar.</h1><p className="sub">Your workspace is ready. We’ll build the expiry dashboard here.</p><section><strong>Getting started</strong><p>Add your first project item to track domains, servers, SSL certificates, and more.</p></section></main>; }
