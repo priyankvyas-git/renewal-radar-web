@@ -1,0 +1,123 @@
+.page {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 32px 40px;
+  background: var(--surface);
+}
+
+.card {
+  width: 100%;
+  max-width: 400px;
+  margin: auto;
+  padding: 40px 0;
+}
+
+.card h1 {
+  margin: 0 0 28px;
+  font-size: 32px;
+}
+
+.card p {
+  margin: 24px 0 0;
+  color: var(--muted);
+}
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  padding: 48px;
+  background: var(--primary-soft);
+}
+
+.aside p {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-align: center;
+}
+
+.form,
+.field {
+  display: grid;
+}
+
+.form {
+  gap: 18px;
+}
+
+.field {
+  gap: 6px;
+}
+
+.field label {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+
+.field input:focus {
+  border-color: var(--primary);
+  outline: 3px solid rgb(15 107 79 / 0.25);
+  outline-offset: 0;
+}
+
+.field input[aria-invalid="true"] {
+  border-color: #96261b;
+}
+
+.field input[aria-invalid="true"]:focus {
+  outline-color: rgb(150 38 27 / 0.25);
+}
+
+.fieldError {
+  color: #96261b;
+  font-size: 14px;
+}
+
+.field small {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.errors {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #e5a49d;
+  border-radius: 8px;
+  background: #fdeeec;
+  color: #96261b;
+  list-style: none;
+}
+
+@media (max-width: 820px) {
+  .page {
+    grid-template-columns: 1fr;
+  }
+
+  .content {
+    padding: 20px 20px 32px;
+  }
+
+  .aside {
+    display: none;
+  }
+}

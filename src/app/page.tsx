@@ -1,1 +1,25 @@
-export default function Home() { return <main><p className="eyebrow">RENEWAL RADAR</p><h1>Keep every renewal<br/>on your radar.</h1><p className="sub">Your workspace is ready. We’ll build the expiry dashboard here.</p><section><strong>Getting started</strong><p>Add your first project item to track domains, servers, SSL certificates, and more.</p></section></main>; }
+import Link from "next/link";
+import { Brand } from "@/components/brand";
+import { Radar } from "@/components/radar";
+import styles from "./home.module.css";
+
+export default function Home() {
+  return (
+    <div className={styles.page}>
+      <header>
+        <Brand />
+      </header>
+      <main className={styles.hero}>
+        <div>
+          <h1>Keep every renewal on your radar.</h1>
+          <p>Track domains, servers, SSL certificates and more, and get reminded before they expire.</p>
+          <nav className={styles.actions} aria-label="Account">
+            <Link href="/signup" className="button">Create a project account</Link>
+            <Link href="/login" className="button secondary">Log in</Link>
+          </nav>
+        </div>
+        <Radar />
+      </main>
+    </div>
+  );
+}

@@ -1,0 +1,54 @@
+import "server-only";
+
+/** Falls back to the local API in development only, so a missing setting is obvious in production. */
+function apiUrl() {
+  if (process.env.API_URL) return process.env.API_URL;
+  if (process.env.NODE_ENV === "production") throw new Error("API_URL is not set");
+  return "http://localhost:3001/api";
+}
+
+export type Account = {
+  id: string;
+  name: string;
+  email: string;
+  role: "project_user" | "superadmin";
+  project: { id: string; name: string } | null;
+};
+
+export type AuthResult = { token: string; expiresAt: string; user: Account };
+
+/** An error response from the API, with messages that are safe to show to the user. */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly messages: string[],
+  ) {
+    super(messages.join(" "));
+  }
+}
+
+export async function api<T>(
+  path: string,
+  { method = "GET", body, token }: { method?: string; body?: object; token?: string } = {},
+): Promise<T> {
+  const response = await fetch(`${apiUrl()}${path}`, {
+    method,
+    headers: {
+      ...(body && { "Content-Type": "application/json" }),
+      ...(token && { Authorization: `Bearer ${token}` }),
+    },
+    body: body && JSON.stringify(body),
+    cache: "no-store",
+    signal: AbortSignal.timeout(10_000),
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => null);
+    const isUserError = response.status < 500 && error?.message;
+    throw new ApiError(
+      response.status,
+      isUserError ? [error.message].flat() : ["Something went wrong. Please try again."],
+    );
+  }
+  return response.status === 204 ? (undefined as T) : response.json();
+}
