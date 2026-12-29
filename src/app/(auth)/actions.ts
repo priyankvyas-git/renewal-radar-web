@@ -1,34 +1,32 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { api, ApiError, type AuthResult } from "@/lib/api";
+import type { FormState } from "@/components/form";
+import { api, ApiError, UNREACHABLE, type AuthResult } from "@/lib/api";
 import { clearSession, getSessionToken, saveSession } from "@/lib/session";
 
-/** Errors to show, plus what was typed (never the password) so the form can be refilled. */
-export type AuthFormState = { errors: string[]; values: Record<string, string> };
-
-async function authenticate(path: string, body: Record<string, string>): Promise<AuthFormState> {
+async function authenticate(path: string, body: Record<string, string>): Promise<FormState> {
   try {
     await saveSession(await api<AuthResult>(path, { method: "POST", body }));
   } catch (error) {
     const { password: _password, ...values } = body;
     if (error instanceof ApiError) return { errors: error.messages, values };
     console.error("Could not reach the API", error);
-    return { errors: ["We can't reach the server right now. Please try again shortly."], values };
+    return { errors: [UNREACHABLE], values };
   }
   redirect("/dashboard");
 }
 
 const field = (form: FormData, name: string) => String(form.get(name) ?? "");
 
-export async function login(_state: AuthFormState, form: FormData): Promise<AuthFormState> {
+export async function login(_state: FormState, form: FormData): Promise<FormState> {
   return authenticate("/auth/login", {
     email: field(form, "email"),
     password: field(form, "password"),
   });
 }
 
-export async function signup(_state: AuthFormState, form: FormData): Promise<AuthFormState> {
+export async function signup(_state: FormState, form: FormData): Promise<FormState> {
   return authenticate("/auth/signup", {
     projectName: field(form, "projectName"),
     name: field(form, "name"),

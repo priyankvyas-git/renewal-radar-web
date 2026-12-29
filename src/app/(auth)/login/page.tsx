@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Form } from "@/components/form";
 import { login } from "../actions";
-import { AuthForm } from "../auth-form";
 
 export const metadata: Metadata = { title: "Log in | Renewal Radar" };
 
@@ -9,7 +9,7 @@ export default function LoginPage() {
   return (
     <>
       <h1>Log in</h1>
-      <AuthForm
+      <Form
         action={login}
         submitLabel="Log in"
         pendingLabel="Logging in…"

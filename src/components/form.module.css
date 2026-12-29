@@ -1,0 +1,70 @@
+.form,
+.field {
+  display: grid;
+}
+
+.form {
+  gap: 18px;
+}
+
+.field {
+  gap: 6px;
+}
+
+.field label {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+
+.field input:focus {
+  border-color: var(--primary);
+  outline: 3px solid rgb(15 107 79 / 0.25);
+  outline-offset: 0;
+}
+
+.field input[aria-invalid="true"] {
+  border-color: #96261b;
+}
+
+.field input[aria-invalid="true"]:focus {
+  outline-color: rgb(150 38 27 / 0.25);
+}
+
+.fieldError {
+  color: #96261b;
+  font-size: 14px;
+}
+
+.field small {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.errors {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #e5a49d;
+  border-radius: 8px;
+  background: #fdeeec;
+  color: #96261b;
+  list-style: none;
+}
+
+.saved {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #9ccbb6;
+  border-radius: 8px;
+  background: var(--primary-soft);
+  color: var(--primary-hover);
+}

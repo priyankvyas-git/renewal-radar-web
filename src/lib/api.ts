@@ -15,7 +15,17 @@ export type Account = {
   project: { id: string; name: string } | null;
 };
 
+export type Project = {
+  id: string;
+  name: string;
+  createdAt: string;
+  users: { id: string; name: string; email: string }[];
+};
+
 export type AuthResult = { token: string; expiresAt: string; user: Account };
+
+/** Shown when the API gives no response at all. */
+export const UNREACHABLE = "We can't reach the server right now. Please try again shortly.";
 
 /** An error response from the API, with messages that are safe to show to the user. */
 export class ApiError extends Error {

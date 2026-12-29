@@ -40,3 +40,10 @@ export const getAccount = cache(async (): Promise<Account | null> => {
 export async function requireAccount(): Promise<Account> {
   return (await getAccount()) ?? redirect("/login");
 }
+
+/** Call at the top of every superadmin page. The API checks the role again on each request. */
+export async function requireSuperadmin(): Promise<Account> {
+  const account = await requireAccount();
+  if (account.role !== "superadmin") redirect("/dashboard");
+  return account;
+}
