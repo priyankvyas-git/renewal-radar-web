@@ -12,18 +12,40 @@ export default async function CreateProjectPage() {
 
   return (
     <>
-      <Link href="/admin/projects" className={styles.back}>← All projects</Link>
+      <Link href="/admin/projects" className={styles.back}>
+        ← All projects
+      </Link>
       <h1>Create a project</h1>
-      <p className={styles.intro}>This also creates the account that will log in to the project.</p>
+      <p className={styles.intro}>
+        This also creates the account that will log in to the project.
+      </p>
       <section className={`${styles.panel} ${styles.edit}`}>
         <Form
           action={createProject}
           submitLabel="Create project"
           pendingLabel="Creating project…"
           fields={[
-            { name: "projectName", label: "Project name", autoComplete: "off", minLength: 2, maxLength: 120 },
-            { name: "name", label: "Account holder’s name", autoComplete: "off", minLength: 2, maxLength: 120 },
-            { name: "email", label: "Email", type: "email", autoComplete: "off", maxLength: 254 },
+            {
+              name: "projectName",
+              label: "Project name",
+              autoComplete: "off",
+              minLength: 2,
+              maxLength: 120,
+            },
+            {
+              name: "name",
+              label: "Account holder’s name",
+              autoComplete: "off",
+              minLength: 2,
+              maxLength: 120,
+            },
+            {
+              name: "email",
+              label: "Email",
+              type: "email",
+              autoComplete: "off",
+              maxLength: 254,
+            },
             {
               // Visible, because the superadmin has to pass it on.
               name: "password",
