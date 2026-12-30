@@ -16,7 +16,7 @@
   font-weight: 600;
 }
 
-.field input {
+.field :is(input, select, textarea) {
   width: 100%;
   padding: 11px 12px;
   border: 1px solid var(--input-border);
@@ -26,18 +26,34 @@
   font: inherit;
 }
 
-.field input:focus {
+.field :is(input, select, textarea):focus {
   border-color: var(--primary);
   outline: 3px solid rgb(15 107 79 / 0.25);
   outline-offset: 0;
 }
 
-.field input[aria-invalid="true"] {
+.field :is(input, select, textarea)[aria-invalid="true"] {
   border-color: #96261b;
 }
 
-.field input[aria-invalid="true"]:focus {
+.field :is(input, select, textarea)[aria-invalid="true"]:focus {
   outline-color: rgb(150 38 27 / 0.25);
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.checkbox input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
 }
 
 .fieldError {

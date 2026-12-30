@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Form } from "@/components/form";
 import { requireSuperadmin } from "@/lib/session";
-import styles from "../../admin.module.css";
+import styles from "@/components/page.module.css";
 import { createProject } from "../actions";
 
 export const metadata: Metadata = { title: "Create project | Renewal Radar" };

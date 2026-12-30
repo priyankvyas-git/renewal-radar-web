@@ -41,6 +41,14 @@ export async function requireAccount(): Promise<Account> {
   return (await getAccount()) ?? redirect("/login");
 }
 
+/** Call at the top of every project page. Only the superadmin has no project. */
+export async function requireProjectAccount() {
+  const account = await requireAccount();
+  const { project } = account;
+  if (!project) redirect("/admin/projects");
+  return { ...account, project };
+}
+
 /** Call at the top of every superadmin page. The API checks the role again on each request. */
 export async function requireSuperadmin(): Promise<Account> {
   const account = await requireAccount();

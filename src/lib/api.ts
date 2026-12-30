@@ -3,7 +3,8 @@ import "server-only";
 /** Falls back to the local API in development only, so a missing setting is obvious in production. */
 function apiUrl() {
   if (process.env.API_URL) return process.env.API_URL;
-  if (process.env.NODE_ENV === "production") throw new Error("API_URL is not set");
+  if (process.env.NODE_ENV === "production")
+    throw new Error("API_URL is not set");
   return "http://localhost:3001/api";
 }
 
@@ -22,10 +23,42 @@ export type Project = {
   users: { id: string; name: string; email: string }[];
 };
 
+/** Something that expires. Dates are plain calendar dates, such as "2027-03-31". */
+export type ServiceRecord = {
+  id: string;
+  name: string;
+  itemType: string;
+  expiryDate: string;
+  notes: string | null;
+  /** Who receives the reminders. Empty for services added before this was asked for. */
+  recipients: string[];
+  /** An extra reminder, sent once on this date. */
+  oneTimeReminderDate: string | null;
+  /** An inactive service sends no reminders. */
+  isActive: boolean;
+};
+
+/** A project's defaults. `daysBefore` is largest first; the expiry day itself is always included. */
+export type ReminderSettings = {
+  daysBefore: number[];
+  remindAfterExpiry: boolean;
+};
+
+export type ServiceRecordDetail = ServiceRecord & {
+  lastManualReminderAt: string | null;
+  history: {
+    id: string;
+    previousExpiryDate: string;
+    newExpiryDate: string;
+    changedAt: string;
+  }[];
+};
+
 export type AuthResult = { token: string; expiresAt: string; user: Account };
 
 /** Shown when the API gives no response at all. */
-export const UNREACHABLE = "We can't reach the server right now. Please try again shortly.";
+export const UNREACHABLE =
+  "We can't reach the server right now. Please try again shortly.";
 
 /** An error response from the API, with messages that are safe to show to the user. */
 export class ApiError extends Error {
@@ -39,7 +72,11 @@ export class ApiError extends Error {
 
 export async function api<T>(
   path: string,
-  { method = "GET", body, token }: { method?: string; body?: object; token?: string } = {},
+  {
+    method = "GET",
+    body,
+    token,
+  }: { method?: string; body?: object; token?: string } = {},
 ): Promise<T> {
   const response = await fetch(`${apiUrl()}${path}`, {
     method,
@@ -54,10 +91,14 @@ export async function api<T>(
 
   if (!response.ok) {
     const error = await response.json().catch(() => null);
-    const isUserError = response.status < 500 && error?.message;
+    // The API uses 503 for email problems, with a message meant for the user.
+    const isUserError =
+      (response.status < 500 || response.status === 503) && error?.message;
     throw new ApiError(
       response.status,
-      isUserError ? [error.message].flat() : ["Something went wrong. Please try again."],
+      isUserError
+        ? [error.message].flat()
+        : ["Something went wrong. Please try again."],
     );
   }
   return response.status === 204 ? (undefined as T) : response.json();

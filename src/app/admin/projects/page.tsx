@@ -3,7 +3,7 @@ import Link from "next/link";
 import { api, type Project } from "@/lib/api";
 import { getSessionToken, requireSuperadmin } from "@/lib/session";
 import { formatDate } from "@/lib/format-date";
-import styles from "../admin.module.css";
+import styles from "@/components/page.module.css";
 
 export const metadata: Metadata = { title: "Projects | Renewal Radar" };
 
