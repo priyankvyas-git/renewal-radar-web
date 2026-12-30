@@ -1,0 +1,40 @@
+import { changePassword } from "@/lib/change-password";
+import { Form } from "./form";
+
+/** Changes the password of whoever is logged in, whether a project user or the superadmin. */
+export function ChangePasswordForm() {
+  return (
+    <Form
+      action={changePassword}
+      submitLabel="Change password"
+      pendingLabel="Changing password…"
+      savedLabel="Password changed. Any other devices have been logged out."
+      fields={[
+        {
+          name: "currentPassword",
+          label: "Current password",
+          type: "password",
+          autoComplete: "current-password",
+          maxLength: 128,
+        },
+        {
+          name: "newPassword",
+          label: "New password",
+          type: "password",
+          autoComplete: "new-password",
+          hint: "At least 8 characters.",
+          minLength: 8,
+          maxLength: 128,
+        },
+        {
+          name: "confirmPassword",
+          label: "Confirm new password",
+          type: "password",
+          autoComplete: "new-password",
+          minLength: 8,
+          maxLength: 128,
+        },
+      ]}
+    />
+  );
+}

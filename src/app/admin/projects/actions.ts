@@ -10,7 +10,7 @@ const send = (
   method: "POST" | "PATCH",
   path: string,
   body: Record<string, string>,
-) => sendChange<Project>(method, path, body, "/admin/projects");
+) => sendChange<Project>(method, path, body, "/admin");
 
 async function save(
   path: string,

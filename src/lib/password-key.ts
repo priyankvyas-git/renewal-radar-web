@@ -38,8 +38,8 @@ export async function createPasswordKey() {
 }
 
 /** Reads a form's encrypted password, or returns null if it is not encrypted, has expired or was used before. */
-export async function decryptPassword(form: FormData): Promise<string | null> {
-  const [challenge = "", encrypted = ""] = String(form.get("password") ?? "").split(":");
+export async function decryptPassword(form: FormData, field = "password"): Promise<string | null> {
+  const [challenge = "", encrypted = ""] = String(form.get(field) ?? "").split(":");
   const [expires = "", id = "", signature = ""] = challenge.split(".");
   const keys = await getKeys();
 

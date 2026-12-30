@@ -21,6 +21,7 @@ export type Project = {
   name: string;
   createdAt: string;
   users: { id: string; name: string; email: string }[];
+  reminderSettings: ReminderSettings;
 };
 
 /** Something that expires. Dates are plain calendar dates, such as "2027-03-31". */

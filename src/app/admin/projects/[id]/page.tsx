@@ -1,25 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { Form } from "@/components/form";
-import { api, ApiError, type Project } from "@/lib/api";
 import { formatDate } from "@/lib/format-date";
-import { getSessionToken, requireSuperadmin } from "@/lib/session";
+import { getProject } from "@/lib/get-project";
+import { requireSuperadmin } from "@/lib/session";
 import styles from "@/components/page.module.css";
 import { updateProject, updateProjectUser } from "../actions";
 
 export const metadata: Metadata = { title: "Edit project | Renewal Radar" };
-
-async function getProject(id: string) {
-  try {
-    return await api<Project>(`/projects/${encodeURIComponent(id)}`, {
-      token: await getSessionToken(),
-    });
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 404) notFound();
-    throw error;
-  }
-}
 
 export default async function EditProjectPage({
   params,

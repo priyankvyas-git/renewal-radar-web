@@ -2,6 +2,8 @@
 
 import { useActionState, useId, useState } from "react";
 import { encryptPassword } from "@/lib/encrypt-password";
+import { splitList } from "@/lib/split-list";
+import { DayPicker } from "./day-picker";
 import styles from "./form.module.css";
 
 /** Errors to show, plus the values to refill the form with (never a password). */
@@ -14,7 +16,15 @@ export type FormState = {
 type Field = {
   name: string;
   label: string;
-  type?: "text" | "email" | "password" | "date" | "textarea" | "checkbox";
+  /** "days" picks several numbers of days. Its value is text such as "15,7,1". */
+  type?:
+    | "text"
+    | "email"
+    | "password"
+    | "date"
+    | "textarea"
+    | "checkbox"
+    | "days";
   /** For an email field: allows several addresses, separated by commas. */
   multiple?: boolean;
   /** Shows a dropdown of these values, plus "Other", which asks for a new one. */
@@ -118,18 +128,24 @@ function SelectOrOther({
 
 type Action = (state: FormState, form: FormData) => Promise<FormState>;
 
-/** Wraps an action so that the form's password is encrypted before it leaves the browser. */
-function withEncryptedPassword(action: Action): Action {
+/** Wraps an action so that the form's passwords are encrypted before they leave the browser. */
+function withEncryptedPasswords(action: Action, names: string[]): Action {
   return async (state, form) => {
-    const { password, ...values } = Object.fromEntries(form) as Record<
-      string,
-      string
-    >;
+    const values = Object.fromEntries(
+      [...form].filter(([name]) => !names.includes(name)),
+    ) as Record<string, string>;
     const encryptedForm = new FormData();
     for (const [name, value] of Object.entries(values))
       encryptedForm.set(name, value);
     try {
-      encryptedForm.set("password", await encryptPassword(password));
+      await Promise.all(
+        names.map(async (name) =>
+          encryptedForm.set(
+            name,
+            await encryptPassword(String(form.get(name) ?? "")),
+          ),
+        ),
+      );
     } catch (error) {
       // Never falls back to sending the password as it is.
       console.error("Could not encrypt the password", error);
@@ -155,9 +171,12 @@ export function Form({
   pendingLabel: string;
   savedLabel?: string;
 }) {
-  const hasPassword = fields.some(({ name }) => name === "password");
+  // By name too, because the superadmin can see the password they choose for someone else.
+  const passwords = fields
+    .filter(({ name, type }) => name === "password" || type === "password")
+    .map(({ name }) => name);
   const [state, formAction, pending] = useActionState(
-    hasPassword ? withEncryptedPassword(action) : action,
+    passwords.length > 0 ? withEncryptedPasswords(action, passwords) : action,
     { errors: [], values: {} },
   );
   const [edited, setEdited] = useState(false);
@@ -251,6 +270,19 @@ export function Form({
                 />
                 {label}
               </label>
+            );
+          }
+          if (type === "days") {
+            return (
+              // The submission count starts it afresh after each submit, as for the dropdown below.
+              <DayPicker
+                key={`${name}-${submissions}`}
+                id={id}
+                name={name}
+                label={label}
+                hint={hint}
+                defaultDays={splitList(value ?? "").map(Number)}
+              />
             );
           }
           return (
