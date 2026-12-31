@@ -2,6 +2,7 @@
 
 import { useActionState, useId, useState } from "react";
 import { encryptPassword } from "@/lib/encrypt-password";
+import { formatTime, formatUtcTime } from "@/lib/format-time";
 import { splitList } from "@/lib/split-list";
 import { DayPicker } from "./day-picker";
 import styles from "./form.module.css";
@@ -22,6 +23,8 @@ type Field = {
     | "email"
     | "password"
     | "date"
+    /** In India time. */
+    | "time"
     | "textarea"
     | "checkbox"
     | "days";
@@ -36,7 +39,7 @@ type Field = {
   hint?: string;
   minLength?: number;
   maxLength?: number;
-  /** Earliest and latest date, such as "2027-03-31". */
+  /** Earliest and latest date or time, such as "2027-03-31" or "23:00". */
   min?: string;
   max?: string;
 };
@@ -49,6 +52,9 @@ const OTHER = " other";
 /** The message to show under a field, or "" when its value is valid. */
 function validationMessage(input: Control, label: string) {
   const { validity } = input;
+  if (input.type === "time" && validity.rangeOverflow && "max" in input)
+    return `Choose a time no later than ${formatTime(input.max)}.`;
+  if (input.type === "time" && validity.badInput) return "Enter a valid time.";
   // An incomplete or impossible date.
   if (validity.badInput || validity.rangeUnderflow || validity.rangeOverflow)
     return "Enter a valid date.";
@@ -122,6 +128,24 @@ function SelectOrOther({
           defaultValue={options.includes(initial) ? "" : initial}
         />
       )}
+    </>
+  );
+}
+
+/** An India time, with the same time in UTC below it. */
+function TimeInput(props: ControlProps) {
+  const [time, setTime] = useState(String(props.defaultValue ?? ""));
+  return (
+    <>
+      <input
+        {...props}
+        type="time"
+        onChange={(event) => {
+          setTime(event.currentTarget.value);
+          props.onChange(event);
+        }}
+      />
+      {time && <small>Same as {formatUtcTime(time)}</small>}
     </>
   );
 }
@@ -299,6 +323,8 @@ export function Form({
                   label={label}
                   {...props}
                 />
+              ) : type === "time" ? (
+                <TimeInput key={submissions} {...props} />
               ) : type === "textarea" ? (
                 <textarea
                   rows={3}

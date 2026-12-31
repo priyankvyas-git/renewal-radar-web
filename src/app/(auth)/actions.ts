@@ -27,7 +27,7 @@ async function authenticate(
   }
   // Straight to the right page: going through another redirect makes the browser load the page twice.
   redirect(
-    result.user.role === "superadmin" ? "/admin/projects" : "/dashboard",
+    result.user.role === "superadmin" ? "/admin" : "/dashboard",
   );
 }
 

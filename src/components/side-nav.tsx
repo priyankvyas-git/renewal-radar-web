@@ -1,5 +1,6 @@
 "use client";
 
+import DashboardIcon from "@mui/icons-material/DashboardOutlined";
 import FolderIcon from "@mui/icons-material/FolderOutlined";
 import NotificationsIcon from "@mui/icons-material/NotificationsOutlined";
 import PeopleIcon from "@mui/icons-material/PeopleOutlined";
@@ -9,10 +10,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import styles from "./side-nav.module.css";
 
-/** `section` is where the pages below a link are, when that isn't under its own address. */
-type NavLink = { href: string; label: string; Icon: typeof FolderIcon; section?: string };
+/** `exact` is for a link whose address is also the start of the other links' addresses. */
+type NavLink = { href: string; label: string; Icon: typeof FolderIcon; exact?: boolean };
 
 const ADMIN_LINKS: NavLink[] = [
+  { href: "/admin", label: "Dashboard", Icon: DashboardIcon, exact: true },
   { href: "/admin/projects", label: "Projects", Icon: FolderIcon },
   { href: "/admin/users", label: "Users", Icon: PeopleIcon },
   { href: "/admin/reminders", label: "Reminders", Icon: NotificationsIcon },
@@ -20,7 +22,8 @@ const ADMIN_LINKS: NavLink[] = [
 ];
 
 const PROJECT_LINKS: NavLink[] = [
-  { href: "/dashboard", label: "Services", Icon: ServicesIcon, section: "/dashboard/services" },
+  { href: "/dashboard", label: "Dashboard", Icon: DashboardIcon, exact: true },
+  { href: "/dashboard/services", label: "Services", Icon: ServicesIcon },
   { href: "/dashboard/reminders", label: "Reminders", Icon: NotificationsIcon },
   { href: "/dashboard/settings", label: "Settings", Icon: SettingsIcon },
 ];
@@ -39,9 +42,9 @@ function SideNav({ label: navLabel, links }: { label: string; links: NavLink[] }
   return (
     <nav aria-label={navLabel} className={styles.nav}>
       <ul>
-        {links.map(({ href, label, Icon, section = href }) => {
+        {links.map(({ href, label, Icon, exact }) => {
           // Stays highlighted on the pages below it, such as editing a project.
-          const inside = pathname.startsWith(`${section}/`);
+          const inside = !exact && pathname.startsWith(`${href}/`);
           return (
             <li key={href}>
               <Link

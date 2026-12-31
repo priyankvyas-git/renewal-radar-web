@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Form } from "@/components/form";
 import { formatDate } from "@/lib/format-date";
 import { getProject } from "@/lib/get-project";
 import { requireSuperadmin } from "@/lib/session";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import styles from "@/components/page.module.css";
 import { updateProject, updateProjectUser } from "../actions";
 
@@ -19,9 +19,7 @@ export default async function EditProjectPage({
 
   return (
     <>
-      <Link href="/admin/projects" className={styles.back}>
-        ← All projects
-      </Link>
+      <Breadcrumbs home="/admin" parent={{ href: "/admin/projects", label: "Projects" }} current={project.name} />
       <h1>{project.name}</h1>
       <p className={styles.intro}>
         Created {formatDate(project.createdAt)}. Project ID:{" "}

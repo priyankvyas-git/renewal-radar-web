@@ -6,8 +6,29 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
 /** For example "28 Dec 2026". In India time, where a plain calendar date stays the same day. */
 export const formatDate = (iso: string) => dateFormat.format(new Date(iso));
 
+const dateTimeFormat = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  hour12: true,
+  timeZone: "Asia/Kolkata",
+});
+
+/** For example "28 Dec 2026, 9:30 am", in India time. */
+export const formatDateTime = (iso: string) => dateTimeFormat.format(new Date(iso));
+
 /** India is always 5 hours 30 minutes ahead of UTC. */
 const INDIA_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+
+const monthFormat = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" });
+
+/** This month in India and the ones after it, for example { key: "2027-03", label: "Mar" }. */
+export function monthsFromNow(count: number) {
+  const now = new Date(Date.now() + INDIA_OFFSET_MS);
+  return Array.from({ length: count }, (_, index) => {
+    const month = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + index, 1));
+    return { key: month.toISOString().slice(0, 7), label: monthFormat.format(month) };
+  });
+}
 
 /** Whole days from today to a calendar date; negative once it has passed. Today is in India time. */
 export function daysUntil(date: string) {

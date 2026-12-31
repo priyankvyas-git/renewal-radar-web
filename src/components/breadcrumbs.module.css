@@ -1,0 +1,66 @@
+.breadcrumbs {
+  margin-bottom: 24px;
+  font-size: 15px;
+}
+
+.breadcrumbs ol {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.breadcrumbs li {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.breadcrumbs svg {
+  flex: none;
+  color: var(--input-border);
+}
+
+.breadcrumbs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+/* Lines the icon up with the page's heading, in spite of the padding. */
+.breadcrumbs li:first-child a {
+  margin-left: -8px;
+}
+
+.breadcrumbs a:hover {
+  background: var(--primary-soft);
+  color: var(--primary-hover);
+}
+
+.breadcrumbs a svg {
+  color: inherit;
+}
+
+/* A long name is cut short here. The page's heading shows it in full. */
+.breadcrumbs .current {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.current span {
+  overflow: hidden;
+  padding: 4px 8px;
+  color: var(--text);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

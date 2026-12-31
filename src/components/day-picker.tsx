@@ -98,7 +98,7 @@ export function DayPicker({
         ))}
       </div>
       <div className={styles.custom}>
-        <label htmlFor={`${id}-custom`}>Another number of days</label>
+        <label htmlFor={`${id}-custom`}>Add custom days before expiry</label>
         <input
           ref={typedInput}
           id={`${id}-custom`}

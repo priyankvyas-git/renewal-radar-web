@@ -17,11 +17,20 @@ export function ReminderSettingsForm({
       fields={[
         {
           name: "daysBefore",
-          label: "Days before expiry",
+          label: "Send expiry reminders at the below interval days",
           type: "days",
           autoComplete: "off",
           defaultValue: settings.daysBefore.join(","),
-          hint: "Select up to 10. A reminder is also sent on the expiry day.",
+          hint: "Select up to 10. A reminder is also sent on the expiry day, at 12:00 am.",
+        },
+        {
+          name: "reminderTime",
+          label: "Reminder time (India time)",
+          type: "time",
+          autoComplete: "off",
+          defaultValue: settings.reminderTime,
+          max: "23:00",
+          hint: "When reminders before and after expiry are sent. The latest is 11:00 pm. The expiry day reminder is always sent at 12:00 am (18:30 UTC the day before).",
         },
         {
           name: "remindAfterExpiry",

@@ -43,6 +43,8 @@ export type ServiceRecord = {
 export type ReminderSettings = {
   daysBefore: number[];
   remindAfterExpiry: boolean;
+  /** India time, such as "09:30". The expiry-day reminder is always sent at 00:00 instead. */
+  reminderTime: string;
 };
 
 export type ServiceRecordDetail = ServiceRecord & {
@@ -53,6 +55,41 @@ export type ServiceRecordDetail = ServiceRecord & {
     newExpiryDate: string;
     changedAt: string;
   }[];
+};
+
+/** Something that happened to a service. */
+export type Activity = {
+  type: "added" | "expiry_changed" | "reminder_sent" | "reminder_failed";
+  recordId: string;
+  recordName: string;
+  at: string;
+  /** Only for "expiry_changed". */
+  newExpiryDate: string | null;
+  /** Null for a reminder sent with "Send now", whose recipients are not kept. */
+  recipients: string[] | null;
+};
+
+/** Totals and the latest updates across every project, for the superadmin. */
+export type AdminOverview = {
+  projects: number;
+  users: number;
+  records: number;
+  /** Inactive services are not counted as expired or expiring. */
+  expired: number;
+  expiringSoon: number;
+  failedReminders: number;
+  /** Active services expiring from today, by month such as "2027-03". Empty months are left out. */
+  expiryMonths: { month: string; count: number }[];
+  /** Expired and expiring services, soonest first. Only the first few. */
+  attention: {
+    id: string;
+    name: string;
+    itemType: string;
+    expiryDate: string;
+    projectId: string;
+    projectName: string;
+  }[];
+  activity: (Activity & { projectId: string; projectName: string })[];
 };
 
 export type AuthResult = { token: string; expiresAt: string; user: Account };

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Form } from "@/components/form";
 import { requireSuperadmin } from "@/lib/session";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import styles from "@/components/page.module.css";
 import { createProject } from "../actions";
 
@@ -12,9 +12,7 @@ export default async function CreateProjectPage() {
 
   return (
     <>
-      <Link href="/admin/projects" className={styles.back}>
-        ← All projects
-      </Link>
+      <Breadcrumbs home="/admin" parent={{ href: "/admin/projects", label: "Projects" }} current="Create project" />
       <h1>Create a project</h1>
       <p className={styles.intro}>
         This also creates the account that will log in to the project.

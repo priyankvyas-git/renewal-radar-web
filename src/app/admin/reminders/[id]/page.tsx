@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import styles from "@/components/page.module.css";
 import { ReminderSettingsForm } from "@/components/reminder-settings-form";
 import { getProject } from "@/lib/get-project";
@@ -14,11 +14,10 @@ export default async function EditRemindersPage({ params }: { params: Promise<{ 
 
   return (
     <>
-      <Link href="/admin/reminders" className={styles.back}>← All reminders</Link>
+      <Breadcrumbs home="/admin" parent={{ href: "/admin/reminders", label: "Reminders" }} current={project.name} />
+      <p className={styles.project}>Project: {project.name}</p>
       <h1>Reminder settings</h1>
-      <p className={styles.intro}>
-        These apply to every service in {project.name}. Reminders are sent at 10:00 am India time.
-      </p>
+      <p className={styles.intro}>These apply to every service in this project.</p>
       <section className={`${styles.panel} ${styles.edit}`}>
         <ReminderSettingsForm
           settings={project.reminderSettings}

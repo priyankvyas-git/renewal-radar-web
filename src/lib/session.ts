@@ -45,7 +45,7 @@ export async function requireAccount(): Promise<Account> {
 export async function requireProjectAccount() {
   const account = await requireAccount();
   const { project } = account;
-  if (!project) redirect("/admin/projects");
+  if (!project) redirect("/admin");
   return { ...account, project };
 }
 

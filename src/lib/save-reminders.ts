@@ -9,12 +9,17 @@ export async function saveReminders(path: string, refresh: string, form: FormDat
   const values = {
     daysBefore: daysBefore.join(","),
     remindAfterExpiry: String(form.get("remindAfterExpiry") ?? ""),
+    reminderTime: String(form.get("reminderTime") ?? ""),
   };
   const result = await sendChange<object>(
     "PATCH",
     path,
     // Text that isn't a number is sent as null, which the API refuses with a message.
-    { daysBefore: daysBefore.map(Number), remindAfterExpiry: values.remindAfterExpiry === "on" },
+    {
+      daysBefore: daysBefore.map(Number),
+      remindAfterExpiry: values.remindAfterExpiry === "on",
+      reminderTime: values.reminderTime,
+    },
     refresh,
     values,
   );
