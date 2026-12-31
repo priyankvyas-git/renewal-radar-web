@@ -44,6 +44,13 @@
   resize: vertical;
 }
 
+.days {
+  padding: 16px;
+  border: 1px solid var(--primary);
+  border-radius: 12px;
+  background: var(--primary-soft);
+}
+
 .checkbox {
   display: flex;
   align-items: center;

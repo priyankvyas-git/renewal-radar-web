@@ -9,6 +9,12 @@
   --primary-soft: #dff0e8;
   --border: #d5e0db;
   --input-border: #7f938a;
+  --header-height: 77px;
+}
+
+/* Keeps a focused field clear of the sticky top bar. */
+html {
+  scroll-padding-top: calc(var(--header-height) + 72px);
 }
 
 * {

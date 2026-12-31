@@ -35,6 +35,8 @@ type Field = {
   /** Fields are required unless this is set. */
   optional?: boolean;
   autoComplete: string;
+  /** Shows a number keyboard on phones. */
+  inputMode?: "decimal";
   defaultValue?: string;
   hint?: string;
   minLength?: number;
@@ -299,14 +301,15 @@ export function Form({
           if (type === "days") {
             return (
               // The submission count starts it afresh after each submit, as for the dropdown below.
-              <DayPicker
-                key={`${name}-${submissions}`}
-                id={id}
-                name={name}
-                label={label}
-                hint={hint}
-                defaultDays={splitList(value ?? "").map(Number)}
-              />
+              <div key={`${name}-${submissions}`} className={styles.days}>
+                <DayPicker
+                  id={id}
+                  name={name}
+                  label={label}
+                  hint={hint}
+                  defaultDays={splitList(value ?? "").map(Number)}
+                />
+              </div>
             );
           }
           return (

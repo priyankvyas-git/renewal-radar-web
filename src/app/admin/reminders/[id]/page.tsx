@@ -17,7 +17,9 @@ export default async function EditRemindersPage({ params }: { params: Promise<{ 
       <Breadcrumbs home="/admin" parent={{ href: "/admin/reminders", label: "Reminders" }} current={project.name} />
       <p className={styles.project}>Project: {project.name}</p>
       <h1>Reminder settings</h1>
-      <p className={styles.intro}>These apply to every service in this project.</p>
+      <p className={styles.intro}>
+        The time and the reminders after expiry apply to every service in this project. Each service has its own days.
+      </p>
       <section className={`${styles.panel} ${styles.edit}`}>
         <ReminderSettingsForm
           settings={project.reminderSettings}

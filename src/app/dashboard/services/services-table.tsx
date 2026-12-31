@@ -19,16 +19,19 @@ import { expiryNote } from "@/lib/expiry-note";
 /** Dates are prepared on the server, so that the browser can't show them differently. */
 export type ServiceRow = ServiceRecord & {
   expiryText: string;
+  createdText: string;
   daysLeft: number;
 };
 
 const PAGE_SIZES = [10, 25, 50];
 
+// With the Action column's 16%, the widths add up to 100%.
 const COLUMNS = [
-  { key: "name", label: "Service" },
-  { key: "itemType", label: "Type", width: "20%" },
-  { key: "expiryDate", label: "Expires", width: 180 },
-  { key: "status", label: "Status", width: 130 },
+  { key: "name", label: "Service", width: "22%" },
+  { key: "itemType", label: "Type", width: "12%" },
+  { key: "expiryDate", label: "Expires", width: "27%" },
+  { key: "createdAt", label: "Created", width: "12%" },
+  { key: "status", label: "Status", width: "11%" },
 ] as const;
 
 type SortKey = (typeof COLUMNS)[number]["key"];
@@ -69,7 +72,17 @@ function Note({
 }
 
 /** Lists the services in the order given until the user sorts by a column. */
-export function ServicesTable({ services }: { services: ServiceRow[] }) {
+export function ServicesTable({
+  services,
+  basePath,
+  showReminders = false,
+}: {
+  services: ServiceRow[];
+  /** Where each service's own page is, such as "/dashboard/services". */
+  basePath: string;
+  /** Adds a link to the reminder settings, for where each service has a "reminders" page below its own. */
+  showReminders?: boolean;
+}) {
   const [sort, setSort] = useState<Sort | null>(null);
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
@@ -106,6 +119,8 @@ export function ServicesTable({ services }: { services: ServiceRow[] }) {
               verticalAlign: "top",
               overflowWrap: "anywhere",
             },
+            // Scrolls sideways on a narrower screen, so an expiry date and its note fit on one line.
+            "@media (min-width: 641px)": { minWidth: 1080 },
             // Stacks each row into a card, because the columns don't fit on a phone.
             "@media (max-width: 640px)": {
               "& thead": { display: "none" },
@@ -121,14 +136,14 @@ export function ServicesTable({ services }: { services: ServiceRow[] }) {
         >
           <TableHead>
             <TableRow>
-              {COLUMNS.map(({ key, label, ...column }) => {
+              {COLUMNS.map(({ key, label, width }) => {
                 const active = sort?.key === key;
                 return (
                   <TableCell
                     key={key}
                     sortDirection={active && sort.direction}
                     sx={{
-                      width: "width" in column ? column.width : undefined,
+                      width,
                       fontWeight: 600,
                     }}
                   >
@@ -142,7 +157,7 @@ export function ServicesTable({ services }: { services: ServiceRow[] }) {
                   </TableCell>
                 );
               })}
-              <TableCell sx={{ width: 100, fontWeight: 600 }}>Action</TableCell>
+              <TableCell sx={{ width: "16%", fontWeight: 600 }}>Action</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -163,14 +178,37 @@ export function ServicesTable({ services }: { services: ServiceRow[] }) {
                     ) : (
                       <Note missing>No reminder email</Note>
                     )}
+                    {service.isActive && service.daysBefore.length === 0 && (
+                      <Note missing>No reminder days before expiry</Note>
+                    )}
                     {service.notes && <Note>{service.notes}</Note>}
                   </TableCell>
-                  <TableCell>{service.itemType}</TableCell>
+                  <TableCell>
+                    {service.itemType}
+                    {service.provider && <Note>{service.provider}</Note>}
+                  </TableCell>
                   <TableCell>
                     <time dateTime={service.expiryDate}>
                       {service.expiryText}
+                    </time>{" "}
+                    <Box
+                      component="span"
+                      sx={{ ...tone, display: "inline-block" }}
+                    >
+                      ({text})
+                    </Box>
+                  </TableCell>
+                  <TableCell>
+                    {/* The column headings are hidden on a phone. */}
+                    <Box
+                      component="span"
+                      sx={{ "@media (min-width: 641px)": { display: "none" } }}
+                    >
+                      Created{" "}
+                    </Box>
+                    <time dateTime={service.createdAt}>
+                      {service.createdText}
                     </time>
-                    <Box sx={tone}>{text}</Box>
                   </TableCell>
                   <TableCell>
                     <Chip
@@ -183,7 +221,7 @@ export function ServicesTable({ services }: { services: ServiceRow[] }) {
                   <TableCell>
                     <Button
                       size="small"
-                      href={`/dashboard/services/${service.id}`}
+                      href={`${basePath}/${service.id}`}
                       aria-label={`Edit ${service.name}`}
                       sx={{
                         minWidth: 0,
@@ -194,6 +232,16 @@ export function ServicesTable({ services }: { services: ServiceRow[] }) {
                     >
                       Edit
                     </Button>
+                    {showReminders && (
+                      <Button
+                        size="small"
+                        href={`${basePath}/${service.id}/reminders`}
+                        aria-label={`Reminder settings for ${service.name}`}
+                        sx={{ minWidth: 0, marginTop: "-4px", fontSize: 15 }}
+                      >
+                        Reminder
+                      </Button>
+                    )}
                   </TableCell>
                 </TableRow>
               );

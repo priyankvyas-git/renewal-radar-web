@@ -9,7 +9,9 @@ import LockOutlined from "@mui/icons-material/LockOutlined";
 import Autocomplete, { createFilterOptions } from "@mui/material/Autocomplete";
 import Box from "@mui/material/Box";
 import InputAdornment from "@mui/material/InputAdornment";
+import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
+import { useState } from "react";
 
 /** The standard types. A project's own types share one icon. */
 const ICONS: Record<string, typeof Language> = {
@@ -19,12 +21,17 @@ const ICONS: Record<string, typeof Language> = {
 };
 const iconFor = (type: string) => ICONS[type.toLowerCase()] ?? CategoryOutlined;
 
+/** Can't clash with a real type, because the API trims names. */
+const OTHER = " other";
+const labelFor = (option: string) => (option === OTHER ? "Other (add a new one)" : option);
+
 const MIN_LENGTH = 2;
+const MAX_LENGTH = 80;
 const filter = createFilterOptions<string>();
 
 /**
- * A searchable list of types. A new type has to be added on purpose, by choosing "Add", because the API keeps every
- * new one for the whole project.
+ * A searchable list of types. A new type has to be added on purpose, by choosing "Add" or "Other", because the API
+ * keeps every new one for the whole project. "Other" reveals a text box for it.
  */
 export function TypePicker({
   value,
@@ -39,30 +46,35 @@ export function TypePicker({
   error: boolean;
   helperText: string;
 }) {
-  const options = !value || itemTypes.includes(value) ? itemTypes : [...itemTypes, value];
-  const SelectedIcon = iconFor(value);
+  const [other, setOther] = useState(false);
+  const known = other || !value || itemTypes.includes(value) ? itemTypes : [...itemTypes, value];
+  const options = [...known, OTHER];
+  const SelectedIcon = other ? AddCircleOutlined : iconFor(value);
 
-  return (
+  const picker = (
     <Autocomplete
       options={options}
-      value={value || null}
-      onChange={(_event, next) => onChange(next ?? "")}
+      value={other ? OTHER : value || null}
+      onChange={(_event, next) => {
+        setOther(next === OTHER);
+        onChange(next === OTHER ? "" : (next ?? ""));
+      }}
+      getOptionLabel={labelFor}
       autoHighlight
-      noOptionsText="Type at least 2 characters to add a new type"
-      filterOptions={(all, state) => {
+      filterOptions={(_all, state) => {
         const typed = state.inputValue.trim();
-        const exists = all.some((option) => option.toLowerCase() === typed.toLowerCase());
-        const matches = filter(all, state);
-        return typed.length < MIN_LENGTH || exists ? matches : [...matches, typed];
+        const exists = known.some((option) => option.toLowerCase() === typed.toLowerCase());
+        const matches = filter(known, state);
+        return typed.length < MIN_LENGTH || exists ? [...matches, OTHER] : [...matches, typed];
       }}
       renderOption={({ key, ...props }, option, { selected }) => {
         const isNew = !options.includes(option);
-        const Icon = isNew ? AddCircleOutlined : iconFor(option);
+        const Icon = isNew || option === OTHER ? AddCircleOutlined : iconFor(option);
         return (
           <Box component="li" key={key} {...props} sx={{ gap: 1.5, overflowWrap: "anywhere" }}>
             <Icon fontSize="small" color={isNew || selected ? "primary" : "action"} />
             <Box sx={{ flex: 1, color: isNew ? "primary.main" : undefined, fontWeight: isNew || selected ? 600 : 400 }}>
-              {isNew ? `Add “${option}”` : option}
+              {isNew ? `Add “${option}”` : labelFor(option)}
             </Box>
             {selected && <Check fontSize="small" color="primary" />}
           </Box>
@@ -74,22 +86,41 @@ export function TypePicker({
           label="Type"
           name="itemType"
           required
-          error={error}
-          helperText={helperText}
+          error={!other && error}
+          helperText={other ? undefined : helperText}
           slotProps={{
             ...params.slotProps,
             input: {
               ...params.slotProps.input,
-              startAdornment: value && (
+              startAdornment: (other || value) && (
                 <InputAdornment position="start" sx={{ marginLeft: 1, marginRight: 0.5 }}>
                   <SelectedIcon fontSize="small" color="primary" />
                 </InputAdornment>
               ),
             },
-            htmlInput: { ...params.slotProps.htmlInput, maxLength: 80 },
+            htmlInput: { ...params.slotProps.htmlInput, maxLength: MAX_LENGTH },
           }}
         />
       )}
     />
+  );
+
+  return (
+    <Stack spacing={2.5}>
+      {picker}
+      {other && (
+        <TextField
+          label="New type"
+          required
+          autoFocus
+          autoComplete="off"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          error={error}
+          helperText={error ? helperText : "For example, Licence. It is kept for the whole project."}
+          slotProps={{ htmlInput: { maxLength: MAX_LENGTH } }}
+        />
+      )}
+    </Stack>
   );
 }

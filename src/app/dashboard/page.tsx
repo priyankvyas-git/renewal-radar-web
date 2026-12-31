@@ -7,7 +7,7 @@ import Link from "next/link";
 import { ActivityList, Banner, Card, ExpiryChart, ExpiryList, Tiles } from "@/components/overview";
 import overview from "@/components/overview.module.css";
 import { api, type Activity, type ReminderSettings, type ServiceRecord } from "@/lib/api";
-import { describeReminders } from "@/lib/describe-reminders";
+import { describeReminderTimes } from "@/lib/describe-reminders";
 import { SOON_DAYS } from "@/lib/expiry-note";
 import { daysUntil } from "@/lib/format-date";
 import { getSessionToken, requireProjectAccount } from "@/lib/session";
@@ -120,7 +120,7 @@ export default async function DashboardPage() {
             <ExpiryChart counts={expiryMonths} />
           </Card>
           <Card title="Reminders" aside={<Link href="/dashboard/reminders">Change</Link>}>
-            <p className={overview.none}>{describeReminders(settings)}</p>
+            <p className={overview.none}>{describeReminderTimes(settings)}</p>
             {withoutEmail.length > 0 && (
               <p className={overview.missing}>
                 No reminder email is set for{" "}

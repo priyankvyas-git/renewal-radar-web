@@ -1,28 +1,39 @@
 import type { ReminderSettings } from "@/lib/api";
 import { Form, type FormState } from "./form";
 
-/** A project's reminder settings, as edited by its own users and by the superadmin. */
+/**
+ * A project's reminder settings, as edited by its own users and by the superadmin. When opened from a service, it also
+ * has that service's own `daysBefore`.
+ */
 export function ReminderSettingsForm({
   settings,
+  daysBefore,
   action,
+  submitLabel = "Save settings",
 }: {
   settings: ReminderSettings;
+  daysBefore?: number[];
   action: (state: FormState, form: FormData) => Promise<FormState>;
+  submitLabel?: string;
 }) {
   return (
     <Form
       action={action}
-      submitLabel="Save settings"
+      submitLabel={submitLabel}
       pendingLabel="Saving…"
       fields={[
-        {
-          name: "daysBefore",
-          label: "Send expiry reminders at the below interval days",
-          type: "days",
-          autoComplete: "off",
-          defaultValue: settings.daysBefore.join(","),
-          hint: "Select up to 10. A reminder is also sent on the expiry day, at 12:00 am.",
-        },
+        ...(daysBefore
+          ? [
+              {
+                name: "daysBefore",
+                label: "Remind before expiry *",
+                type: "days" as const,
+                autoComplete: "off",
+                defaultValue: daysBefore.join(","),
+                hint: "Only for this service. Select 1 to 10. One is also sent on the expiry day, and days already past are skipped.",
+              },
+            ]
+          : []),
         {
           name: "reminderTime",
           label: "Reminder time (India time)",

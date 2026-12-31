@@ -31,17 +31,28 @@ export type ServiceRecord = {
   itemType: string;
   expiryDate: string;
   notes: string | null;
+  provider: string | null;
+  issueDate: string | null;
+  /** The person in charge, who is one of the recipients. */
+  responsibleEmail: string | null;
+  /** The expected cost in rupees. */
+  renewalCost: number | null;
+  /** Always http or https. */
+  renewalUrl: string | null;
   /** Who receives the reminders. Empty for services added before this was asked for. */
   recipients: string[];
+  /** When its reminders are sent, largest first. One is also always sent on the expiry day itself. */
+  daysBefore: number[];
   /** An extra reminder, sent once on this date. */
   oneTimeReminderDate: string | null;
   /** An inactive service sends no reminders. */
   isActive: boolean;
+  /** When the service was added, as a full timestamp. */
+  createdAt: string;
 };
 
-/** A project's defaults. `daysBefore` is largest first; the expiry day itself is always included. */
+/** These apply to every service in the project. Each service has its own days before expiry. */
 export type ReminderSettings = {
-  daysBefore: number[];
   remindAfterExpiry: boolean;
   /** India time, such as "09:30". The expiry-day reminder is always sent at 00:00 instead. */
   reminderTime: string;
@@ -54,6 +65,9 @@ export type ServiceRecordDetail = ServiceRecord & {
     previousExpiryDate: string;
     newExpiryDate: string;
     changedAt: string;
+    /** In rupees. This and the invoice number are only known for "Mark as renewed". */
+    amountPaid: number | null;
+    invoiceNumber: string | null;
   }[];
 };
 

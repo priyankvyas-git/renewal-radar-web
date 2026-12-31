@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import styles from "@/components/page.module.css";
 import { api, type ServiceRecord } from "@/lib/api";
 import { SOON_DAYS } from "@/lib/expiry-note";
-import { daysUntil, formatDate } from "@/lib/format-date";
+import { toServiceRows } from "@/lib/service-rows";
 import { getSessionToken, requireProjectAccount } from "@/lib/session";
 import { ServicesTable, type ServiceRow } from "./services-table";
 
@@ -27,12 +27,7 @@ export default async function ServicesPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const { project } = await requireProjectAccount();
-  const records = await api<ServiceRecord[]>("/records", { token: await getSessionToken() });
-  const services = records.map((service) => ({
-    ...service,
-    expiryText: formatDate(service.expiryDate),
-    daysLeft: daysUntil(service.expiryDate),
-  }));
+  const services = toServiceRows(await api<ServiceRecord[]>("/records", { token: await getSessionToken() }));
   const { show } = await searchParams;
   const current = FILTERS.find((filter) => filter.show === show) ?? FILTERS[0];
   const shown = services.filter(current.matches);
@@ -75,7 +70,7 @@ export default async function ServicesPage({
               <p>No services match this filter.</p>
             </div>
           ) : (
-            <ServicesTable key={current.label} services={shown} />
+            <ServicesTable key={current.label} services={shown} basePath="/dashboard/services" showReminders />
           )}
         </>
       )}

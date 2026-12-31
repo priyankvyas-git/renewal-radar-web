@@ -15,7 +15,7 @@ export default async function AddServicePage() {
       <Breadcrumbs home="/dashboard" parent={{ href: "/dashboard/services", label: "Services" }} current="Add service" />
       <h1>Add a service</h1>
       <p className={styles.intro}>It will be added to {project.name}.</p>
-      <section className={`${styles.panel} ${styles.edit}`}>
+      <section className={`${styles.panel} ${styles.edit} ${styles.wide}`}>
         <ServiceForm action={addService} />
       </section>
     </>

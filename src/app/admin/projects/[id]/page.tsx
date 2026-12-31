@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ServicesTable } from "@/app/dashboard/services/services-table";
 import { Form } from "@/components/form";
+import { api, type ServiceRecord } from "@/lib/api";
 import { formatDate } from "@/lib/format-date";
 import { getProject } from "@/lib/get-project";
-import { requireSuperadmin } from "@/lib/session";
+import { toServiceRows } from "@/lib/service-rows";
+import { getSessionToken, requireSuperadmin } from "@/lib/session";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import styles from "@/components/page.module.css";
 import { updateProject, updateProjectUser } from "../actions";
@@ -16,62 +20,80 @@ export default async function EditProjectPage({
 }) {
   await requireSuperadmin();
   const project = await getProject((await params).id);
+  const services = toServiceRows(
+    await api<ServiceRecord[]>(`/projects/${project.id}/records`, { token: await getSessionToken() }),
+  );
+  const servicesPath = `/admin/projects/${project.id}/services`;
 
   return (
     <>
       <Breadcrumbs home="/admin" parent={{ href: "/admin/projects", label: "Projects" }} current={project.name} />
-      <h1>{project.name}</h1>
-      <p className={styles.intro}>
-        Created {formatDate(project.createdAt)}. Project ID:{" "}
-        <code>{project.id}</code>
-      </p>
-      <section className={`${styles.panel} ${styles.edit}`}>
-        <h2>Project details</h2>
-        <Form
-          action={updateProject.bind(null, project.id)}
-          submitLabel="Save project"
-          pendingLabel="Saving…"
-          fields={[
-            {
-              name: "name",
-              label: "Project name",
-              autoComplete: "off",
-              defaultValue: project.name,
-              minLength: 2,
-              maxLength: 120,
-            },
-          ]}
-        />
-      </section>
-      {project.users.map((user) => (
-        <section key={user.id} className={`${styles.panel} ${styles.edit}`}>
-          <h2>Account: {user.name}</h2>
+      <div className={styles.heading}>
+        <div>
+          <h1>{project.name}</h1>
+          <p>Created {formatDate(project.createdAt)}</p>
+        </div>
+        <Link href={`${servicesPath}/new`} className="button">Add service</Link>
+      </div>
+      <div className={styles.pair}>
+        <section className={`${styles.panel} ${styles.edit}`}>
+          <h2>Project details</h2>
           <Form
-            action={updateProjectUser.bind(null, project.id, user.id)}
-            submitLabel="Save account"
+            action={updateProject.bind(null, project.id)}
+            submitLabel="Save project"
             pendingLabel="Saving…"
             fields={[
               {
                 name: "name",
-                label: "Name",
+                label: "Project name",
                 autoComplete: "off",
-                defaultValue: user.name,
+                defaultValue: project.name,
                 minLength: 2,
                 maxLength: 120,
-              },
-              {
-                name: "email",
-                label: "Email",
-                type: "email",
-                autoComplete: "off",
-                defaultValue: user.email,
-                hint: "This person logs in with this email.",
-                maxLength: 254,
               },
             ]}
           />
         </section>
-      ))}
+        {project.users.map((user) => (
+          <section key={user.id} className={`${styles.panel} ${styles.edit}`}>
+            <h2>Account: {user.name}</h2>
+            <Form
+              action={updateProjectUser.bind(null, project.id, user.id)}
+              submitLabel="Save account"
+              pendingLabel="Saving…"
+              fields={[
+                {
+                  name: "name",
+                  label: "Name",
+                  autoComplete: "off",
+                  defaultValue: user.name,
+                  minLength: 2,
+                  maxLength: 120,
+                },
+                {
+                  name: "email",
+                  label: "Email",
+                  type: "email",
+                  autoComplete: "off",
+                  defaultValue: user.email,
+                  hint: "This person logs in with this email.",
+                  maxLength: 254,
+                },
+              ]}
+            />
+          </section>
+        ))}
+      </div>
+      <section className={styles.services}>
+        <h2>Services ({services.length})</h2>
+        {services.length === 0 ? (
+          <div className={`${styles.panel} ${styles.empty}`}>
+            <p>No services yet. Add a domain, server, SSL certificate or anything else that expires.</p>
+          </div>
+        ) : (
+          <ServicesTable services={services} basePath={servicesPath} />
+        )}
+      </section>
     </>
   );
 }

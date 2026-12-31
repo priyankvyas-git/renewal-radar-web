@@ -50,6 +50,19 @@
   color: inherit;
 }
 
+/* A page between the section and the current page is named by the user, so it can be long too. */
+.breadcrumbs li:nth-child(n + 3):not(.current) {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.breadcrumbs li:nth-child(n + 3):not(.current) a {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* A long name is cut short here. The page's heading shows it in full. */
 .breadcrumbs .current {
   flex: 0 1 auto;

@@ -33,6 +33,7 @@ export default async function ProjectsPage() {
                 <th scope="col">Project</th>
                 <th scope="col">Account</th>
                 <th scope="col">Created</th>
+                <th scope="col">Status</th>
                 <th scope="col">Action</th>
               </tr>
             </thead>
@@ -50,6 +51,10 @@ export default async function ProjectsPage() {
                   </td>
                   <td className={styles.nowrap}>
                     <time dateTime={project.createdAt}>{formatDate(project.createdAt)}</time>
+                  </td>
+                  <td>
+                    {/* Always active for now, because the API has no project status yet. */}
+                    <span className={`${styles.status} ${styles.active}`}>Active</span>
                   </td>
                   <td>
                     <Link href={`/admin/projects/${project.id}`} aria-label={`Edit ${project.name}`}>Edit</Link>

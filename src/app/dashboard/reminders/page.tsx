@@ -15,7 +15,9 @@ export default async function RemindersPage() {
     <>
       <p className={styles.project}>Project: {account.project.name}</p>
       <h1>Reminder settings</h1>
-      <p className={styles.intro}>These apply to every service in this project.</p>
+      <p className={styles.intro}>
+        The time and the reminders after expiry apply to every service in this project. Each service has its own days.
+      </p>
       <section className={`${styles.panel} ${styles.edit}`}>
         <ReminderSettingsForm settings={settings} action={updateReminders} />
       </section>

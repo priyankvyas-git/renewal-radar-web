@@ -3,6 +3,8 @@ import NextIcon from "@mui/icons-material/NavigateNext";
 import Link from "next/link";
 import styles from "./breadcrumbs.module.css";
 
+type Crumb = { href: string; label: string };
+
 /** Where a page is, starting from the dashboard. `current` is the page itself, so it isn't a link. */
 export function Breadcrumbs({
   home,
@@ -10,7 +12,8 @@ export function Breadcrumbs({
   current,
 }: {
   home: "/dashboard" | "/admin";
-  parent: { href: string; label: string };
+  /** The page above this one, or several, starting from the top. */
+  parent: Crumb | Crumb[];
   current: string;
 }) {
   return (
@@ -22,10 +25,12 @@ export function Breadcrumbs({
             Dashboard
           </Link>
         </li>
-        <li>
-          <NextIcon fontSize="small" />
-          <Link href={parent.href}>{parent.label}</Link>
-        </li>
+        {[parent].flat().map(({ href, label }) => (
+          <li key={href}>
+            <NextIcon fontSize="small" />
+            <Link href={href}>{label}</Link>
+          </li>
+        ))}
         <li className={styles.current}>
           <NextIcon fontSize="small" />
           <span aria-current="page" title={current}>{current}</span>

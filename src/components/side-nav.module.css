@@ -10,15 +10,19 @@
   min-height: 100vh;
 }
 
+/* Stays in place below the top bar while the page scrolls. */
 .nav {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 10;
+  height: calc(100vh - var(--header-height));
+  overflow-y: auto;
   padding: 24px 16px;
   border-right: 1px solid var(--border);
   background: var(--surface);
 }
 
 .nav ul {
-  position: sticky;
-  top: 24px;
   display: grid;
   gap: 4px;
   margin: 0;
@@ -56,6 +60,7 @@
   }
 
   .nav {
+    height: auto;
     padding: 8px 12px;
     border-right: 0;
     border-bottom: 1px solid var(--border);
@@ -63,7 +68,6 @@
   }
 
   .nav ul {
-    position: static;
     display: flex;
   }
 

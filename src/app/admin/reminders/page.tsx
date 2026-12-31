@@ -18,6 +18,7 @@ export default async function AdminRemindersPage() {
           <h1>Reminders</h1>
           <p>
             When each project’s reminders are sent, in India time. One is always sent on the expiry day at 12:00 am.
+            Days before expiry are chosen on each service.
           </p>
         </div>
       </div>
@@ -32,19 +33,15 @@ export default async function AdminRemindersPage() {
             <thead>
               <tr>
                 <th scope="col">Project</th>
-                <th scope="col">Before expiry</th>
                 <th scope="col">After expiry</th>
                 <th scope="col">Time</th>
                 <th scope="col">Action</th>
               </tr>
             </thead>
             <tbody>
-              {projects.map(({ id, name, reminderSettings: { daysBefore, remindAfterExpiry, reminderTime } }) => (
+              {projects.map(({ id, name, reminderSettings: { remindAfterExpiry, reminderTime } }) => (
                 <tr key={id}>
                   <th scope="row">{name}</th>
-                  <td>
-                    {daysBefore.join(", ")} {daysBefore.length === 1 && daysBefore[0] === 1 ? "day" : "days"} before
-                  </td>
                   <td>{remindAfterExpiry ? "Every day until renewed" : "No reminders"}</td>
                   <td>
                     {formatTime(reminderTime)}

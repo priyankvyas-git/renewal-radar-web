@@ -24,7 +24,6 @@ const ADMIN_LINKS: NavLink[] = [
 const PROJECT_LINKS: NavLink[] = [
   { href: "/dashboard", label: "Dashboard", Icon: DashboardIcon, exact: true },
   { href: "/dashboard/services", label: "Services", Icon: ServicesIcon },
-  { href: "/dashboard/reminders", label: "Reminders", Icon: NotificationsIcon },
   { href: "/dashboard/settings", label: "Settings", Icon: SettingsIcon },
 ];
 
