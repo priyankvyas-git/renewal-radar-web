@@ -25,7 +25,7 @@ async function save(method: "POST" | "PATCH", path: string, form: FormData): Pro
     values,
   );
   if ("errors" in result) return result;
-  redirect("/dashboard");
+  redirect("/dashboard/services");
 }
 
 export async function addService(_state: FormState, form: FormData): Promise<FormState> {

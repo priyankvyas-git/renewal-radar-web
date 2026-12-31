@@ -13,8 +13,9 @@ export default async function RemindersPage() {
 
   return (
     <>
+      <p className={styles.project}>Project: {account.project.name}</p>
       <h1>Reminder settings</h1>
-      <p className={styles.intro}>These apply to every service in {account.project.name}. Reminders are sent at 10:00 am India time.</p>
+      <p className={styles.intro}>These apply to every service in this project.</p>
       <section className={`${styles.panel} ${styles.edit}`}>
         <ReminderSettingsForm settings={settings} action={updateReminders} />
       </section>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import styles from "@/components/page.module.css";
 import { api, ApiError, type ServiceRecordDetail } from "@/lib/api";
 import { formatDate } from "@/lib/format-date";
@@ -27,7 +27,7 @@ export default async function EditServicePage({ params }: { params: Promise<{ id
 
   return (
     <>
-      <Link href="/dashboard" className={styles.back}>← All services</Link>
+      <Breadcrumbs home="/dashboard" parent={{ href: "/dashboard/services", label: "Services" }} current={service.name} />
       <h1>{service.name}</h1>
       <p className={styles.intro}>{service.itemType}, expires {formatDate(service.expiryDate)}</p>
       <section className={`${styles.panel} ${styles.edit}`}>

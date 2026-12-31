@@ -14,12 +14,13 @@ import TableRow from "@mui/material/TableRow";
 import TableSortLabel from "@mui/material/TableSortLabel";
 import { useState } from "react";
 import type { ServiceRecord } from "@/lib/api";
+import { expiryNote } from "@/lib/expiry-note";
 
 /** Dates are prepared on the server, so that the browser can't show them differently. */
-export type ServiceRow = ServiceRecord & { expiryText: string; daysLeft: number };
-
-/** Records expiring within this many days are highlighted. */
-const SOON_DAYS = 30;
+export type ServiceRow = ServiceRecord & {
+  expiryText: string;
+  daysLeft: number;
+};
 
 const PAGE_SIZES = [10, 25, 50];
 
@@ -39,22 +40,29 @@ const sortValue = (service: ServiceRow, key: SortKey) =>
 function sortServices(services: ServiceRow[], { key, direction }: Sort) {
   const sign = direction === "asc" ? 1 : -1;
   return services.toSorted(
-    (a, b) => sign * sortValue(a, key).localeCompare(sortValue(b, key), "en", { numeric: true }),
+    (a, b) =>
+      sign *
+      sortValue(a, key).localeCompare(sortValue(b, key), "en", {
+        numeric: true,
+      }),
   );
 }
 
-function expiryNote(days: number) {
-  const count = `${Math.abs(days)} ${Math.abs(days) === 1 ? "day" : "days"}`;
-  if (days < 0) return { text: `Expired ${count} ago`, color: "error.main", fontWeight: 600 };
-  const text = days === 0 ? "Expires today" : `In ${count}`;
-  return days <= SOON_DAYS
-    ? { text, color: "warning.main", fontWeight: 600 }
-    : { text, color: "text.secondary", fontWeight: 400 };
-}
-
-function Note({ children, missing }: { children: React.ReactNode; missing?: boolean }) {
+function Note({
+  children,
+  missing,
+}: {
+  children: React.ReactNode;
+  missing?: boolean;
+}) {
   return (
-    <Box sx={{ color: missing ? "error.main" : "text.secondary", fontWeight: 400, whiteSpace: "pre-line" }}>
+    <Box
+      sx={{
+        color: missing ? "error.main" : "text.secondary",
+        fontWeight: 400,
+        whiteSpace: "pre-line",
+      }}
+    >
       {children}
     </Box>
   );
@@ -68,11 +76,20 @@ export function ServicesTable({ services }: { services: ServiceRow[] }) {
 
   const sorted = sort ? sortServices(services, sort) : services;
   // The list can get shorter while a later page is open.
-  const currentPage = Math.min(page, Math.max(0, Math.ceil(services.length / pageSize) - 1));
-  const visible = sorted.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
+  const currentPage = Math.min(
+    page,
+    Math.max(0, Math.ceil(services.length / pageSize) - 1),
+  );
+  const visible = sorted.slice(
+    currentPage * pageSize,
+    (currentPage + 1) * pageSize,
+  );
 
   const sortBy = (key: SortKey) => {
-    setSort({ key, direction: sort?.key === key && sort.direction === "asc" ? "desc" : "asc" });
+    setSort({
+      key,
+      direction: sort?.key === key && sort.direction === "asc" ? "desc" : "asc",
+    });
     setPage(0);
   };
 
@@ -84,12 +101,20 @@ export function ServicesTable({ services }: { services: ServiceRow[] }) {
           sx={{
             // Fixed columns, so a very long name wraps instead of squeezing the others.
             tableLayout: "fixed",
-            "& th, & td": { fontSize: 15, verticalAlign: "top", overflowWrap: "anywhere" },
+            "& th, & td": {
+              fontSize: 15,
+              verticalAlign: "top",
+              overflowWrap: "anywhere",
+            },
             // Stacks each row into a card, because the columns don't fit on a phone.
             "@media (max-width: 640px)": {
               "& thead": { display: "none" },
               "&, & tbody, & tr, & th, & td": { display: "block" },
-              "& tr": { padding: "16px 20px", borderBottom: 1, borderColor: "divider" },
+              "& tr": {
+                padding: "16px 20px",
+                borderBottom: 1,
+                borderColor: "divider",
+              },
               "& th, & td": { padding: "3px 0", border: 0 },
             },
           }}
@@ -102,7 +127,10 @@ export function ServicesTable({ services }: { services: ServiceRow[] }) {
                   <TableCell
                     key={key}
                     sortDirection={active && sort.direction}
-                    sx={{ width: "width" in column ? column.width : undefined, fontWeight: 600 }}
+                    sx={{
+                      width: "width" in column ? column.width : undefined,
+                      fontWeight: 600,
+                    }}
                   >
                     <TableSortLabel
                       active={active}
@@ -122,7 +150,11 @@ export function ServicesTable({ services }: { services: ServiceRow[] }) {
               const { text, ...tone } = expiryNote(service.daysLeft);
               return (
                 <TableRow key={service.id} hover>
-                  <TableCell component="th" scope="row" sx={{ fontWeight: 600 }}>
+                  <TableCell
+                    component="th"
+                    scope="row"
+                    sx={{ fontWeight: 600 }}
+                  >
                     {service.name}
                     {!service.isActive ? (
                       <Note>Reminders are off</Note>
@@ -135,7 +167,9 @@ export function ServicesTable({ services }: { services: ServiceRow[] }) {
                   </TableCell>
                   <TableCell>{service.itemType}</TableCell>
                   <TableCell>
-                    <time dateTime={service.expiryDate}>{service.expiryText}</time>
+                    <time dateTime={service.expiryDate}>
+                      {service.expiryText}
+                    </time>
                     <Box sx={tone}>{text}</Box>
                   </TableCell>
                   <TableCell>
@@ -151,7 +185,12 @@ export function ServicesTable({ services }: { services: ServiceRow[] }) {
                       size="small"
                       href={`/dashboard/services/${service.id}`}
                       aria-label={`Edit ${service.name}`}
-                      sx={{ minWidth: 0, marginLeft: "-5px", marginTop: "-4px", fontSize: 15 }}
+                      sx={{
+                        minWidth: 0,
+                        marginLeft: "-5px",
+                        marginTop: "-4px",
+                        fontSize: 15,
+                      }}
                     >
                       Edit
                     </Button>

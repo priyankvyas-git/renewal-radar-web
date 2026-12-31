@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import styles from "@/components/page.module.css";
 import { requireProjectAccount } from "@/lib/session";
 import { addService } from "../actions";
@@ -12,7 +12,7 @@ export default async function AddServicePage() {
 
   return (
     <>
-      <Link href="/dashboard" className={styles.back}>← All services</Link>
+      <Breadcrumbs home="/dashboard" parent={{ href: "/dashboard/services", label: "Services" }} current="Add service" />
       <h1>Add a service</h1>
       <p className={styles.intro}>It will be added to {project.name}.</p>
       <section className={`${styles.panel} ${styles.edit}`}>

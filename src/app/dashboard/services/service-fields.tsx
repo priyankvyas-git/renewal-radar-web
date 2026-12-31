@@ -214,7 +214,7 @@ export function ServiceFields({
               field: { clearable: true },
               textField: help(
                 "oneTimeReminderDate",
-                "One extra reminder, sent only once on this date. Must be before the expiry date.",
+                "One extra reminder, sent only once on this date at the project’s reminder time. Must be before the expiry date.",
               ),
             }}
           />
