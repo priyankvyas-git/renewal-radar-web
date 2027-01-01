@@ -269,6 +269,25 @@
   margin-bottom: 0;
 }
 
+/* Panels as tall as the tallest beside them, with their forms' buttons lined up at the bottom. */
+.equalHeight {
+  align-items: stretch;
+}
+
+.equalHeight .edit {
+  display: flex;
+  flex-direction: column;
+}
+
+.equalHeight .edit form {
+  flex-grow: 1;
+}
+
+/* The last field takes the spare height, which keeps the usual gap above the button. */
+.equalHeight .edit form > :nth-last-child(2) {
+  flex-grow: 1;
+}
+
 /* Gives the first panel two thirds of the width. */
 .mainAndSide {
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);

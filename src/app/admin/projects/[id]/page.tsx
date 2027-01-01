@@ -35,7 +35,7 @@ export default async function EditProjectPage({
         </div>
         <Link href={`${servicesPath}/new`} className="button">Add service</Link>
       </div>
-      <div className={styles.pair}>
+      <div className={`${styles.pair} ${styles.equalHeight}`}>
         <section className={`${styles.panel} ${styles.edit}`}>
           <h2>Project details</h2>
           <Form
