@@ -18,11 +18,22 @@ export type EmailList = { emails: string[]; draft: string; error?: string };
 
 /** Turns the typed text into emails, ignoring repeats. A pasted list can be split by commas, semicolons or spaces. */
 export function addDraft({ emails, draft }: EmailList): EmailList {
-  const typed = draft.toLowerCase().split(/[\s,;]+/).filter(Boolean);
-  const invalid = typed.find((email) => email.length > MAX_LENGTH || !EMAIL.test(email));
-  if (invalid) return { emails, draft, error: `“${invalid}” is not a valid email address.` };
+  const typed = draft
+    .toLowerCase()
+    .split(/[\s,;]+/)
+    .filter(Boolean);
+  const invalid = typed.find(
+    (email) => email.length > MAX_LENGTH || !EMAIL.test(email),
+  );
+  if (invalid)
+    return {
+      emails,
+      draft,
+      error: `“${invalid}” is not a valid email address.`,
+    };
   const next = [...new Set([...emails, ...typed])];
-  if (next.length > MAX_EMAILS) return { emails, draft, error: `Add up to ${MAX_EMAILS} emails.` };
+  if (next.length > MAX_EMAILS)
+    return { emails, draft, error: `Add up to ${MAX_EMAILS} emails.` };
   return { emails: next, draft: "" };
 }
 
@@ -51,7 +62,7 @@ export function EmailChips({
       <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1 }}>
         <TextField
           fullWidth
-          label={`Reminder emails (${emails.length}/${MAX_EMAILS})`}
+          label={`Recipients Email (${emails.length}/${MAX_EMAILS})`}
           required
           autoComplete="off"
           placeholder="name@example.com"
@@ -64,18 +75,35 @@ export function EmailChips({
             add();
           }}
           error={Boolean(error)}
-          helperText={error ?? (full ? "That’s the most you can add. Remove one to add another." : hint)}
+          helperText={
+            error ??
+            (full
+              ? "That’s the most you can add. Remove one to add another."
+              : hint)
+          }
           slotProps={{ htmlInput: { inputMode: "email" } }}
         />
-        <Button variant="outlined" onClick={add} disabled={full || !draft.trim()} sx={{ height: 56 }}>
+        <Button
+          variant="outlined"
+          onClick={add}
+          disabled={full || !draft.trim()}
+          sx={{ height: 56 }}
+        >
           Add
         </Button>
       </Box>
       {emails.length > 0 && (
         <Box
           component="ul"
-          aria-label="Reminder emails added"
-          sx={{ display: "flex", flexWrap: "wrap", gap: 1, margin: "12px 0 0", padding: 0, listStyle: "none" }}
+          aria-label="Recipients Email added"
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: 1,
+            margin: "12px 0 0",
+            padding: 0,
+            listStyle: "none",
+          }}
         >
           {emails.map((email) => (
             <Box component="li" key={email} sx={{ maxWidth: "100%" }}>
@@ -89,7 +117,10 @@ export function EmailChips({
                       size="small"
                       aria-label={`Remove ${email}`}
                       onClick={() => {
-                        onChange({ emails: emails.filter((other) => other !== email), draft });
+                        onChange({
+                          emails: emails.filter((other) => other !== email),
+                          draft,
+                        });
                         input.current?.focus();
                       }}
                       sx={{ marginLeft: 0.5, padding: "4px" }}

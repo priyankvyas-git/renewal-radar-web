@@ -6,8 +6,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ActivityList, Banner, Card, ExpiryChart, ExpiryList, Tiles } from "@/components/overview";
 import overview from "@/components/overview.module.css";
-import { api, type Activity, type ReminderSettings, type ServiceRecord } from "@/lib/api";
-import { describeReminderTimes } from "@/lib/describe-reminders";
+import { api, type Activity, type ServiceRecord } from "@/lib/api";
 import { SOON_DAYS } from "@/lib/expiry-note";
 import { daysUntil } from "@/lib/format-date";
 import { getSessionToken, requireProjectAccount } from "@/lib/session";
@@ -26,10 +25,9 @@ function projectColour(id: string) {
 export default async function DashboardPage() {
   const { name, project } = await requireProjectAccount();
   const token = await getSessionToken();
-  const [services, activity, settings] = await Promise.all([
+  const [services, activity] = await Promise.all([
     api<ServiceRecord[]>("/records", { token }),
     api<Activity[]>("/activity", { token }),
-    api<ReminderSettings>("/reminder-settings", { token }),
   ]);
 
   // Inactive services are no longer being watched, so they are only counted. The API lists the soonest expiry first.
@@ -44,7 +42,6 @@ export default async function DashboardPage() {
     const month = expiryDate.slice(0, 7);
     if (daysLeft >= 0) expiryMonths.set(month, (expiryMonths.get(month) ?? 0) + 1);
   }
-  const withoutEmail = active.filter(({ recipients }) => recipients.length === 0);
 
   return (
     <>
@@ -118,16 +115,6 @@ export default async function DashboardPage() {
           </Card>
           <Card title="Upcoming expiries" aside={<span className={overview.count}>Active services by month</span>}>
             <ExpiryChart counts={expiryMonths} />
-          </Card>
-          <Card title="Reminders" aside={<Link href="/dashboard/reminders">Change</Link>}>
-            <p className={overview.none}>{describeReminderTimes(settings)}</p>
-            {withoutEmail.length > 0 && (
-              <p className={overview.missing}>
-                No reminder email is set for{" "}
-                {withoutEmail.length === 1 ? withoutEmail[0].name : `${withoutEmail.length} active services`}, so no reminders
-                will be sent.
-              </p>
-            )}
           </Card>
         </div>
         <Card title="Recent activity">

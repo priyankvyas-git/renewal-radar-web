@@ -2,25 +2,21 @@
 
 import { redirect } from "next/navigation";
 import type { FormState } from "@/components/form";
-import { saveReminders } from "@/lib/save-reminders";
-import { saveReminderDays, saveRenewal, saveService, saveServiceStatus, sendServiceReminder } from "@/lib/save-service";
+import { saveRenewal, saveService, saveServiceReminders, saveServiceStatus, sendServiceReminder } from "@/lib/save-service";
 
 const servicePath = (id: string) => `/records/${encodeURIComponent(id)}`;
 
-/** What to refill the reminder form with after an error. */
-const reminderValues = (form: FormData) => ({
-  // One entry for each selected day. The box for typing another day is usually empty.
-  daysBefore: form.getAll("daysBefore").filter(Boolean).join(","),
-  reminderTime: String(form.get("reminderTime") ?? ""),
-  remindAfterExpiry: String(form.get("remindAfterExpiry") ?? ""),
-});
-
-/** Saves the project's settings first: saving them twice is harmless, but a retry must not add the service twice. */
+/** Saves the details straight away, so that they are kept as a draft if the reminder is never set in the next step. */
 export async function addService(_state: FormState, form: FormData): Promise<FormState> {
-  const settings = await saveReminders("/reminder-settings", "/dashboard", form);
-  if (!settings.saved) return { ...settings, values: reminderValues(form) };
   const result = await saveService("POST", "/records", "/dashboard", form);
-  if (!result.saved) return { ...result, values: reminderValues(form) };
+  if (!result.id) return result;
+  redirect(`/dashboard/services/${result.id}/reminders?new=1`);
+}
+
+/** The second step of adding a service. */
+export async function finishService(id: string, state: FormState, form: FormData): Promise<FormState> {
+  const result = await updateServiceReminders(id, state, form);
+  if (!result.saved) return result;
   redirect("/dashboard/services");
 }
 
@@ -30,14 +26,8 @@ export async function updateService(id: string, _state: FormState, form: FormDat
   redirect("/dashboard/services");
 }
 
-/** Saves the service's own reminder days, then the settings it shares with the rest of the project. */
 export async function updateServiceReminders(id: string, _state: FormState, form: FormData): Promise<FormState> {
-  const values = reminderValues(form);
-  const daysBefore = form.getAll("daysBefore").filter(Boolean);
-  const days = await saveReminderDays(servicePath(id), "/dashboard", daysBefore.map(Number));
-  if (!days.saved) return { ...days, values };
-  const settings = await saveReminders("/reminder-settings", "/dashboard", form);
-  return settings.saved ? settings : { ...settings, values };
+  return saveServiceReminders(servicePath(id), "/dashboard", form);
 }
 
 export async function renewService(id: string, _state: FormState, form: FormData): Promise<FormState> {

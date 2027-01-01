@@ -70,7 +70,7 @@ export default async function ServicesPage({
               <p>No services match this filter.</p>
             </div>
           ) : (
-            <ServicesTable key={current.label} services={shown} basePath="/dashboard/services" showReminders />
+            <ServicesTable key={current.label} services={shown} basePath="/dashboard/services" />
           )}
         </>
       )}

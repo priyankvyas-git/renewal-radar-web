@@ -1,6 +1,6 @@
 import type { FormState } from "@/components/form";
 import Link from "next/link";
-import { api, type Project, type ReminderSettings, type ServiceRecord } from "@/lib/api";
+import { api, type Project, type ServiceRecord } from "@/lib/api";
 import { describeReminderTimes } from "@/lib/describe-reminders";
 import { getSessionToken } from "@/lib/session";
 import styles from "@/components/page.module.css";
@@ -20,22 +20,15 @@ export async function ServiceForm({
   project?: Project;
 }) {
   const token = await getSessionToken();
-  const [itemTypes, settings] = await Promise.all([
-    api<string[]>(project ? `/projects/${project.id}/item-types` : "/item-types", { token }),
-    project ? project.reminderSettings : api<ReminderSettings>("/reminder-settings", { token }),
-  ]);
+  const itemTypes = await api<string[]>(project ? `/projects/${project.id}/item-types` : "/item-types", { token });
 
   return (
     <>
-      {/* A project's own users set these in the second step when they add a service. */}
-      {(project || service) && (
+      {/* The superadmin sets these in the form itself, and a project's own users in the next step when they add a service. */}
+      {!project && service && (
         <p className={styles.reminders}>
-          {describeReminderTimes(settings)}{" "}
-          {project ? (
-            <Link href={`/admin/reminders/${project.id}`}>Change the time for the whole project</Link>
-          ) : (
-            <Link href={`/dashboard/services/${service!.id}/reminders`}>Change the reminder days and time</Link>
-          )}
+          {describeReminderTimes(service)}{" "}
+          <Link href={`/dashboard/services/${service.id}/reminders`}>Change the reminder days and time</Link>
         </p>
       )}
       {/* The key starts it afresh after "Mark as renewed", so that saving can't bring the old dates back. */}
@@ -44,8 +37,8 @@ export async function ServiceForm({
         action={action}
         itemTypes={itemTypes}
         service={service}
-        showDays={Boolean(project)}
-        reminderStep={project || service ? undefined : settings}
+        reminders={project && (service ?? project.reminderSettings)}
+        reminderStep={!project && !service}
       />
     </>
   );

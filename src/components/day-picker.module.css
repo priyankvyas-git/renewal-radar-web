@@ -1,6 +1,6 @@
 .picker {
   display: grid;
-  gap: 10px;
+  gap: 14px;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -8,7 +8,7 @@
 }
 
 .picker legend {
-  margin-bottom: 8px;
+  margin-bottom: 4px;
   padding: 0;
   font-size: 15px;
   font-weight: 600;
@@ -37,6 +37,11 @@
   border-color: var(--primary);
   background: var(--primary);
   color: #fff;
+}
+
+.day:has(:checked)::before {
+  margin-right: 6px;
+  content: "✓" / "";
 }
 
 .day:has(:focus-visible) {
@@ -83,6 +88,10 @@
   border-color: #96261b;
 }
 
+.error:empty {
+  display: none;
+}
+
 .error {
   color: #96261b;
   font-size: 14px;
@@ -91,4 +100,10 @@
 .picker small {
   color: var(--muted);
   font-size: 14px;
+}
+
+@media (max-width: 480px) {
+  .custom label {
+    flex-basis: 100%;
+  }
 }

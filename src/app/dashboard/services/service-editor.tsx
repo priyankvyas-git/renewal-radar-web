@@ -1,13 +1,17 @@
 import { Form, type FormState } from "@/components/form";
 import styles from "@/components/page.module.css";
 import type { Project, ServiceRecordDetail } from "@/lib/api";
-import { formatDate } from "@/lib/format-date";
+import { earliestExpiry, formatDate } from "@/lib/format-date";
 import { formatRupees } from "@/lib/rupees";
+import { serviceStatus } from "@/lib/service-status";
 import { ServiceForm } from "./service-form";
 import { StatusSwitch } from "./status-switch";
 
 /** The day after a plain calendar date, such as "2027-04-01". */
 const dayAfter = (date: string) => new Date(Date.parse(date) + 86_400_000).toISOString().slice(0, 10);
+
+/** A renewal has to move the expiry date forward, and far enough from today. */
+const earliestRenewal = (expiryDate: string) => [dayAfter(expiryDate), earliestExpiry()].sort()[1];
 
 /** Everything on a service's own page. The superadmin's page also passes the `project` the service belongs to. */
 export function ServiceEditor({
@@ -27,10 +31,40 @@ export function ServiceEditor({
   toggle: () => Promise<FormState>;
   send: () => Promise<FormState>;
 }) {
+  const status = serviceStatus(service);
+  const canSend = service.isActive && service.recipients.length > 0;
   return (
     <>
-      <h1>{service.name}</h1>
-      <p className={styles.intro}>{service.itemType}, expires {formatDate(service.expiryDate)}</p>
+      <div className={`${styles.heading} ${styles.withActions}`}>
+        <div>
+          <h1>{service.name}</h1>
+          <p>{service.itemType}, expires {formatDate(service.expiryDate)}</p>
+        </div>
+        <div className={styles.quickActions}>
+          <div className={styles.quickButtons}>
+            <StatusSwitch name={service.name} isActive={service.isActive} label={status} toggle={toggle} />
+            {canSend && (
+              <Form
+                action={send}
+                fields={[]}
+                submitLabel="Send now"
+                pendingLabel="Sending…"
+                savedLabel="Reminder sent."
+              />
+            )}
+          </div>
+          <p>
+            {status === "Draft" && "A draft until it has reminder days and a reminder email. "}
+            {!service.isActive &&
+              "No reminders are sent while inactive, and missed ones are not sent later."}
+            {canSend &&
+              `Send now emails ${new Intl.ListFormat("en-GB").format(service.recipients)}. Save any changes first.`}
+            {canSend &&
+              service.lastManualReminderAt &&
+              ` Last sent on ${formatDate(service.lastManualReminderAt)}.`}
+          </p>
+        </div>
+      </div>
       <div className={`${styles.pair} ${styles.mainAndSide}`}>
         <div className={styles.stack}>
           <section className={`${styles.panel} ${styles.edit}`}>
@@ -54,15 +88,6 @@ export function ServiceEditor({
         </div>
         <div className={styles.stack}>
           <section className={`${styles.panel} ${styles.edit}`}>
-            <h2>Status</h2>
-            <p className={styles.reminders}>
-              {service.isActive
-                ? "Turn this off to stop all reminders for this service."
-                : "No reminders are sent for this service. Any missed while it is off are not sent later."}
-            </p>
-            <StatusSwitch name={service.name} isActive={service.isActive} toggle={toggle} />
-          </section>
-          <section className={`${styles.panel} ${styles.edit}`}>
             <h2>Mark as renewed</h2>
             <p className={styles.reminders}>
               Use this once the renewal is paid. The current expiry date, {formatDate(service.expiryDate)}, is kept in the
@@ -83,7 +108,7 @@ export function ServiceEditor({
                   name: "expiryDate",
                   label: "New expiry date",
                   type: "date",
-                  min: dayAfter(service.expiryDate),
+                  min: earliestRenewal(service.expiryDate),
                   max: "2099-12-31",
                   autoComplete: "off",
                 },
@@ -112,28 +137,6 @@ export function ServiceEditor({
               pendingLabel="Saving…"
               savedLabel="Marked as renewed."
             />
-          </section>
-          <section className={`${styles.panel} ${styles.edit}`}>
-            <h2>Send a reminder now</h2>
-            {!service.isActive ? (
-              <p className={styles.reminders}>Make this service active first.</p>
-            ) : service.recipients.length > 0 ? (
-              <>
-                <p className={styles.reminders}>
-                  Emails {new Intl.ListFormat("en-GB").format(service.recipients)} straight away. Save any other changes first.
-                  {service.lastManualReminderAt && ` Last sent this way on ${formatDate(service.lastManualReminderAt)}.`}
-                </p>
-                <Form
-                  action={send}
-                  fields={[]}
-                  submitLabel="Send now"
-                  pendingLabel="Sending…"
-                  savedLabel="Reminder sent."
-                />
-              </>
-            ) : (
-              <p className={styles.reminders}>Add a reminder email to the service and save it first.</p>
-            )}
           </section>
         </div>
       </div>

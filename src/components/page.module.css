@@ -36,6 +36,57 @@
   color: var(--muted);
 }
 
+/* A heading with controls at the right, and a note below them. */
+.withActions {
+  align-items: flex-start;
+}
+
+.quickActions {
+  max-width: 480px;
+  text-align: right;
+}
+
+.heading .quickActions p {
+  margin-top: 8px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+/* Lined up at the bottom, because a form's messages appear above its button. */
+.quickButtons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 12px 20px;
+}
+
+/* As tall as the button beside it. */
+.quickButtons [role="switch"] {
+  min-height: 42px;
+}
+
+/* Removes the form's own gaps, which would leave space above its button even without a message. */
+.quickActions .quickButtons form > * {
+  margin-top: 0;
+}
+
+.quickButtons form :global(.MuiAlert-root) {
+  margin-bottom: 12px;
+  text-align: left;
+}
+
+/* Below the heading instead of beside it, so they start at the left like the rest. */
+@media (max-width: 820px) {
+  .quickActions {
+    text-align: left;
+  }
+
+  .quickButtons {
+    justify-content: flex-start;
+  }
+}
+
 .panel {
   border: 1px solid var(--border);
   border-radius: 12px;

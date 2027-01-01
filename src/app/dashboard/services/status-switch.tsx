@@ -8,10 +8,13 @@ import styles from "./status-switch.module.css";
 export function StatusSwitch({
   name,
   isActive,
+  label,
   toggle,
 }: {
   name: string;
   isActive: boolean;
+  /** The status shown beside the switch, such as "Draft". */
+  label: string;
   /** Saves the opposite of `isActive`. */
   toggle: () => Promise<FormState>;
 }) {
@@ -31,7 +34,7 @@ export function StatusSwitch({
         disabled={pending}
       >
         <span className={styles.track} aria-hidden="true" />
-        {isActive ? "Active" : "Inactive"}
+        {label}
       </button>
       <div role="alert" className={styles.error}>
         {state.errors.join(" ")}

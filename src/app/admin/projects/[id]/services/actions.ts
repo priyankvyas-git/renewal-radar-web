@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import type { FormState } from "@/components/form";
-import { saveRenewal, saveService, saveServiceStatus, sendServiceReminder } from "@/lib/save-service";
+import { saveRenewal, saveService, saveServiceReminders, saveServiceStatus, sendServiceReminder } from "@/lib/save-service";
 
 // The API allows these paths for the superadmin only.
 const projectPath = (projectId: string) => `/projects/${encodeURIComponent(projectId)}`;
@@ -23,6 +23,15 @@ export async function updateProjectService(
   const result = await saveService("PATCH", servicePath(projectId, id), "/admin", form);
   if (!result.saved) return result;
   redirect(`/admin${projectPath(projectId)}`);
+}
+
+export async function updateProjectServiceReminders(
+  projectId: string,
+  id: string,
+  _state: FormState,
+  form: FormData,
+): Promise<FormState> {
+  return saveServiceReminders(servicePath(projectId, id), "/admin", form);
 }
 
 export async function renewProjectService(

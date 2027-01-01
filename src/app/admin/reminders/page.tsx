@@ -17,8 +17,7 @@ export default async function AdminRemindersPage() {
         <div>
           <h1>Reminders</h1>
           <p>
-            When each project’s reminders are sent, in India time. One is always sent on the expiry day at 12:00 am.
-            Days before expiry are chosen on each service.
+            What new services in each project start with, in India time. Services already added keep their own settings.
           </p>
         </div>
       </div>

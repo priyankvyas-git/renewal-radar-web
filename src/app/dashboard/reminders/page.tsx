@@ -14,13 +14,11 @@ export default async function RemindersPage() {
   return (
     <>
       <p className={styles.project}>Project: {account.project.name}</p>
-      <h1>Reminder settings</h1>
+      <h1>Default reminder settings</h1>
       <p className={styles.intro}>
-        The time and the reminders after expiry apply to every service in this project. Each service has its own days.
+        New services in this project start with these. Services already added keep their own settings.
       </p>
-      <section className={`${styles.panel} ${styles.edit}`}>
-        <ReminderSettingsForm settings={settings} action={updateReminders} />
-      </section>
+      <ReminderSettingsForm settings={settings} action={updateReminders} />
     </>
   );
 }

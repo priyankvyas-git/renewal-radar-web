@@ -30,10 +30,17 @@ export function monthsFromNow(count: number) {
   });
 }
 
+/** Today in India, such as "2027-03-31". */
+export const today = () => new Date(Date.now() + INDIA_OFFSET_MS).toISOString().slice(0, 10);
+
+/** A new expiry date has to be at least this many days from today. */
+export const MIN_EXPIRY_DAYS = 7;
+
+/** The first date that can be chosen as a new expiry date, such as "2027-04-07". */
+export const earliestExpiry = () =>
+  new Date(Date.parse(today()) + MIN_EXPIRY_DAYS * 86_400_000).toISOString().slice(0, 10);
+
 /** Whole days from today to a calendar date; negative once it has passed. Today is in India time. */
 export function daysUntil(date: string) {
-  const today = new Date(Date.now() + INDIA_OFFSET_MS)
-    .toISOString()
-    .slice(0, 10);
-  return (Date.parse(date) - Date.parse(today)) / 86_400_000;
+  return (Date.parse(date) - Date.parse(today())) / 86_400_000;
 }

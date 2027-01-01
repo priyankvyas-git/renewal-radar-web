@@ -242,12 +242,6 @@ a.tile:hover {
   color: var(--muted);
 }
 
-.missing {
-  margin: 12px 0 0;
-  color: #96261b;
-  overflow-wrap: anywhere;
-}
-
 .list {
   margin: 0;
   padding: 0;

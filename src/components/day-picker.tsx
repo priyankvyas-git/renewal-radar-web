@@ -25,12 +25,15 @@ export function DayPicker({
   label,
   hint,
   defaultDays,
+  onChange,
 }: {
   id: string;
   name: string;
   label: string;
   hint?: string;
   defaultDays: number[];
+  /** Called with the selected days whenever they change. */
+  onChange?: (days: number[]) => void;
 }) {
   const [selected, setSelected] = useState(defaultDays);
   const [days, setDays] = useState(() => sortedDays([...COMMON_DAYS, ...defaultDays]));
@@ -44,13 +47,18 @@ export function DayPicker({
     setTypedInvalid(fromTyped);
   }
 
+  function select(next: number[]) {
+    setSelected(next);
+    onChange?.(next);
+  }
+
   function toggle(day: number) {
     if (selected.includes(day)) {
-      setSelected(selected.filter((other) => other !== day));
+      select(selected.filter((other) => other !== day));
     } else if (selected.length + (typed ? 1 : 0) >= MAX_SELECTED) {
       return showError(TOO_MANY);
     } else {
-      setSelected([...selected, day]);
+      select([...selected, day]);
     }
     showError("");
   }
@@ -63,7 +71,7 @@ export function DayPicker({
     if (selected.includes(day)) return showError(`${describe(day)} is already selected.`, true);
     if (selected.length >= MAX_SELECTED) return showError(TOO_MANY, true);
     setDays(sortedDays([...days, day]));
-    setSelected([...selected, day]);
+    select([...selected, day]);
     setTyped("");
     showError("");
   }
@@ -80,6 +88,7 @@ export function DayPicker({
   return (
     <fieldset className={styles.picker} aria-describedby={describedBy}>
       <legend>{label}</legend>
+      {hint && <small id={`${id}-hint`}>{hint}</small>}
       <div className={styles.days}>
         {days.map((day, index) => (
           <label key={day} className={styles.day}>
@@ -98,7 +107,7 @@ export function DayPicker({
         ))}
       </div>
       <div className={styles.custom}>
-        <label htmlFor={`${id}-custom`}>Add custom days before expiry</label>
+        <label htmlFor={`${id}-custom`}>Add your own (days before expiry)</label>
         <input
           ref={typedInput}
           id={`${id}-custom`}
@@ -130,7 +139,6 @@ export function DayPicker({
       <div role="alert" id={`${id}-error`} className={styles.error}>
         {error}
       </div>
-      {hint && <small id={`${id}-hint`}>{hint}</small>}
     </fieldset>
   );
 }

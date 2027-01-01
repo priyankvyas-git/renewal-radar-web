@@ -1,8 +1,10 @@
 "use client";
 
+import ViewIcon from "@mui/icons-material/VisibilityOutlined";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
+import IconButton from "@mui/material/IconButton";
 import Paper from "@mui/material/Paper";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
@@ -12,9 +14,12 @@ import TableHead from "@mui/material/TableHead";
 import TablePagination from "@mui/material/TablePagination";
 import TableRow from "@mui/material/TableRow";
 import TableSortLabel from "@mui/material/TableSortLabel";
+import Tooltip from "@mui/material/Tooltip";
 import { useState } from "react";
 import type { ServiceRecord } from "@/lib/api";
 import { expiryNote } from "@/lib/expiry-note";
+import { serviceStatus } from "@/lib/service-status";
+import { ServiceDetails } from "./service-details";
 
 /** Dates are prepared on the server, so that the browser can't show them differently. */
 export type ServiceRow = ServiceRecord & {
@@ -25,20 +30,19 @@ export type ServiceRow = ServiceRecord & {
 
 const PAGE_SIZES = [10, 25, 50];
 
-// With the Action column's 16%, the widths add up to 100%.
+// With the Action column's 20%, the widths add up to 100%.
 const COLUMNS = [
-  { key: "name", label: "Service", width: "22%" },
-  { key: "itemType", label: "Type", width: "12%" },
+  { key: "name", label: "Service", width: "27%" },
+  { key: "itemType", label: "Type", width: "14%" },
   { key: "expiryDate", label: "Expires", width: "27%" },
-  { key: "createdAt", label: "Created", width: "12%" },
-  { key: "status", label: "Status", width: "11%" },
+  { key: "status", label: "Status", width: "12%" },
 ] as const;
 
 type SortKey = (typeof COLUMNS)[number]["key"];
 type Sort = { key: SortKey; direction: "asc" | "desc" };
 
 const sortValue = (service: ServiceRow, key: SortKey) =>
-  key === "status" ? (service.isActive ? "Active" : "Inactive") : service[key];
+  key === "status" ? serviceStatus(service) : service[key];
 
 function sortServices(services: ServiceRow[], { key, direction }: Sort) {
   const sign = direction === "asc" ? 1 : -1;
@@ -63,7 +67,6 @@ function Note({
       sx={{
         color: missing ? "error.main" : "text.secondary",
         fontWeight: 400,
-        whiteSpace: "pre-line",
       }}
     >
       {children}
@@ -75,17 +78,17 @@ function Note({
 export function ServicesTable({
   services,
   basePath,
-  showReminders = false,
 }: {
   services: ServiceRow[];
-  /** Where each service's own page is, such as "/dashboard/services". */
+  /** Where each service's own page is, such as "/dashboard/services". Its "reminders" page is below that. */
   basePath: string;
-  /** Adds a link to the reminder settings, for where each service has a "reminders" page below its own. */
-  showReminders?: boolean;
 }) {
   const [sort, setSort] = useState<Sort | null>(null);
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
+  // Kept while the details close, so that they don't go blank as they fade out.
+  const [viewed, setViewed] = useState<ServiceRow | null>(null);
+  const [viewing, setViewing] = useState(false);
 
   const sorted = sort ? sortServices(services, sort) : services;
   // The list can get shorter while a later page is open.
@@ -157,12 +160,13 @@ export function ServicesTable({
                   </TableCell>
                 );
               })}
-              <TableCell sx={{ width: "16%", fontWeight: 600 }}>Action</TableCell>
+              <TableCell sx={{ width: "20%", fontWeight: 600 }}>Action</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {visible.map((service) => {
               const { text, ...tone } = expiryNote(service.daysLeft);
+              const status = serviceStatus(service);
               return (
                 <TableRow key={service.id} hover>
                   <TableCell
@@ -178,10 +182,6 @@ export function ServicesTable({
                     ) : (
                       <Note missing>No reminder email</Note>
                     )}
-                    {service.isActive && service.daysBefore.length === 0 && (
-                      <Note missing>No reminder days before expiry</Note>
-                    )}
-                    {service.notes && <Note>{service.notes}</Note>}
                   </TableCell>
                   <TableCell>
                     {service.itemType}
@@ -199,49 +199,49 @@ export function ServicesTable({
                     </Box>
                   </TableCell>
                   <TableCell>
-                    {/* The column headings are hidden on a phone. */}
-                    <Box
-                      component="span"
-                      sx={{ "@media (min-width: 641px)": { display: "none" } }}
-                    >
-                      Created{" "}
-                    </Box>
-                    <time dateTime={service.createdAt}>
-                      {service.createdText}
-                    </time>
-                  </TableCell>
-                  <TableCell>
                     <Chip
                       size="small"
-                      label={service.isActive ? "Active" : "Inactive"}
-                      color={service.isActive ? "primary" : "default"}
-                      variant={service.isActive ? "filled" : "outlined"}
+                      label={status}
+                      color={status === "Active" ? "primary" : status === "Draft" ? "warning" : "default"}
+                      variant={status === "Active" ? "filled" : "outlined"}
                     />
                   </TableCell>
                   <TableCell>
+                    <Tooltip title="View details">
+                      <IconButton
+                        size="small"
+                        color="primary"
+                        aria-label={`View ${service.name}`}
+                        aria-haspopup="dialog"
+                        onClick={() => {
+                          setViewed(service);
+                          setViewing(true);
+                        }}
+                        sx={{ marginLeft: "-5px", marginTop: "-4px" }}
+                      >
+                        <ViewIcon fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
                     <Button
                       size="small"
                       href={`${basePath}/${service.id}`}
                       aria-label={`Edit ${service.name}`}
                       sx={{
                         minWidth: 0,
-                        marginLeft: "-5px",
                         marginTop: "-4px",
                         fontSize: 15,
                       }}
                     >
                       Edit
                     </Button>
-                    {showReminders && (
-                      <Button
-                        size="small"
-                        href={`${basePath}/${service.id}/reminders`}
-                        aria-label={`Reminder settings for ${service.name}`}
-                        sx={{ minWidth: 0, marginTop: "-4px", fontSize: 15 }}
-                      >
-                        Reminder
-                      </Button>
-                    )}
+                    <Button
+                      size="small"
+                      href={`${basePath}/${service.id}/reminders`}
+                      aria-label={`Reminder settings for ${service.name}`}
+                      sx={{ minWidth: 0, marginTop: "-4px", fontSize: 15 }}
+                    >
+                      Reminder
+                    </Button>
                   </TableCell>
                 </TableRow>
               );
@@ -262,6 +262,14 @@ export function ServicesTable({
             setPageSize(Number(event.target.value));
             setPage(0);
           }}
+        />
+      )}
+      {viewed && (
+        <ServiceDetails
+          service={viewed}
+          open={viewing}
+          href={`${basePath}/${viewed.id}`}
+          onClose={() => setViewing(false)}
         />
       )}
     </Paper>

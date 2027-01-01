@@ -1,7 +1,7 @@
 import "server-only";
 import type { FormState } from "@/components/form";
 import { redirect } from "next/navigation";
-import { api, ApiError, UNREACHABLE, type ServiceRecordDetail } from "./api";
+import { api, ApiError, UNREACHABLE, type ReminderSettings, type ServiceRecordDetail } from "./api";
 import { parseRupees } from "./rupees";
 import { sendChange } from "./send-change";
 import { getSessionToken } from "./session";
@@ -15,15 +15,20 @@ const rupees = (text: string) => {
 
 const field = (form: FormData, name: string) => String(form.get(name) ?? "");
 
-/** Adds or changes a service, then refreshes every page under `refresh`. Returns what to show if it fails. */
+const reminderSettings = (form: FormData): ReminderSettings => ({
+  reminderTime: field(form, "reminderTime"),
+  remindAfterExpiry: field(form, "remindAfterExpiry") === "on",
+});
+
+/** Adds or changes a service, then refreshes every page under `refresh`. Returns its `id`, or what to show if it fails. */
 export async function saveService(
   method: "POST" | "PATCH",
   path: string,
   refresh: string,
   form: FormData,
-): Promise<FormState> {
+): Promise<FormState & { id?: string }> {
   // One entry for each selected day. The box for typing another day is usually empty. A form without the day picker has
-  // none, and leaves the days as they are.
+  // none, which leaves the days as they are, or adds the service without any.
   const daysBefore = form.getAll("daysBefore").filter(Boolean);
   const values = {
     name: field(form, "name"),
@@ -45,16 +50,17 @@ export async function saveService(
       ...values,
       recipients: splitList(values.recipients),
       daysBefore: daysBefore.length > 0 ? daysBefore.map(Number) : undefined,
+      ...(form.has("reminderTime") && reminderSettings(form)),
       renewalCost: rupees(values.renewalCost),
     },
     refresh,
     values,
   );
-  return "errors" in result ? result : { errors: [], values: {}, saved: true };
+  return "errors" in result ? result : { errors: [], values: {}, saved: true, id: result.id };
 }
 
-/** Changes only the days before expiry when reminders are sent. `path` is the service's own. */
-export async function saveReminderDays(path: string, refresh: string, daysBefore: number[]): Promise<FormState> {
+/** Changes only when the service's reminders are sent. `path` is the service's own. */
+export async function saveServiceReminders(path: string, refresh: string, form: FormData): Promise<FormState> {
   let service: ServiceRecordDetail;
   try {
     service = await api<ServiceRecordDetail>(path, { token: await getSessionToken() });
@@ -71,7 +77,15 @@ export async function saveReminderDays(path: string, refresh: string, daysBefore
   const result = await sendChange<ServiceRecordDetail>(
     "PATCH",
     path,
-    { name, itemType, expiryDate, recipients, oneTimeReminderDate, daysBefore },
+    {
+      name,
+      itemType,
+      expiryDate,
+      recipients,
+      oneTimeReminderDate,
+      daysBefore: form.getAll("daysBefore").map(Number),
+      ...reminderSettings(form),
+    },
     refresh,
     {},
   );

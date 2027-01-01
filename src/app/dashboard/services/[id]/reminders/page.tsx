@@ -2,21 +2,29 @@ import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import styles from "@/components/page.module.css";
 import { ReminderSettingsForm } from "@/components/reminder-settings-form";
-import { api, type ReminderSettings } from "@/lib/api";
+import { daysUntil, formatDate } from "@/lib/format-date";
 import { getService } from "@/lib/get-service";
-import { getSessionToken, requireProjectAccount } from "@/lib/session";
-import { updateServiceReminders } from "../../actions";
+import { requireProjectAccount } from "@/lib/session";
+import { finishService, updateServiceReminders } from "../../actions";
+import { AddServiceSteps } from "../../add-service-steps";
 
 export const metadata: Metadata = { title: "Reminder settings | Renewal Radar" };
 
-/** A service's own reminder days, with the settings it shares with the rest of its project. */
-export default async function ServiceRemindersPage({ params }: { params: Promise<{ id: string }> }) {
-  const { project } = await requireProjectAccount();
+/**
+ * When a service's reminders are sent. With `?new=1` it is the second step of adding the service.
+ */
+export default async function ServiceRemindersPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  await requireProjectAccount();
   const { id } = await params;
-  const [service, settings] = await Promise.all([
-    getService("/records", id),
-    api<ReminderSettings>("/reminder-settings", { token: await getSessionToken() }),
-  ]);
+  const isNew = (await searchParams).new === "1";
+  const service = await getService("/records", id);
+  const daysLeft = daysUntil(service.expiryDate);
 
   return (
     <>
@@ -28,17 +36,19 @@ export default async function ServiceRemindersPage({ params }: { params: Promise
         ]}
         current="Reminder settings"
       />
-      <h1>Reminder settings</h1>
+      <h1>{isNew ? "Set up reminders" : "Reminder settings"}</h1>
       <p className={styles.intro}>
-        The days are only for {service.name}. The time and the reminders after expiry apply to every service in {project.name}.
+        {service.name} {daysLeft < 0 ? "expired" : "expires"} on {formatDate(service.expiryDate)}.
+        {isNew && " It is saved as a draft, and becomes active once you finish this step."}
       </p>
-      <section className={`${styles.panel} ${styles.edit}`}>
-        <ReminderSettingsForm
-          settings={settings}
-          daysBefore={service.daysBefore}
-          action={updateServiceReminders.bind(null, service.id)}
-        />
-      </section>
+      {isNew && <AddServiceSteps current={2} />}
+      <ReminderSettingsForm
+        settings={service}
+        service={service}
+        daysLeft={daysLeft}
+        action={(isNew ? finishService : updateServiceReminders).bind(null, service.id)}
+        submitLabel={isNew ? "Finish" : undefined}
+      />
     </>
   );
 }

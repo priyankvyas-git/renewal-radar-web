@@ -23,7 +23,7 @@
   font-size: 32px;
 }
 
-.card p {
+.card > p {
   margin: 24px 0 0;
   color: var(--muted);
 }
