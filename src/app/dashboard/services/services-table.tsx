@@ -36,17 +36,35 @@ const PAGE_SIZES = [10, 25, 50];
 
 // With the Action column's 20%, the widths add up to 100%.
 const COLUMNS = [
-  { key: "name", label: "Service", width: "27%" },
-  { key: "itemType", label: "Type", width: "14%" },
-  { key: "expiryDate", label: "Expires", width: "27%" },
-  { key: "status", label: "Status", width: "12%" },
+  { key: "name", label: "Service", width: "19%" },
+  { key: "recipients", label: "Reminder emails", width: "23%" },
+  { key: "itemType", label: "Type", width: "13%" },
+  { key: "expiryDate", label: "Expires", width: "15%" },
+  { key: "status", label: "Status", width: "10%" },
 ] as const;
 
-type SortKey = (typeof COLUMNS)[number]["key"];
+// Used where the list covers more than one project. These add up to 100% with the Action column too.
+const PROJECT_COLUMNS = [
+  { key: "name", label: "Service", width: "15%" },
+  { key: "projectName", label: "Project", width: "12%" },
+  { key: "recipients", label: "Reminder emails", width: "20%" },
+  { key: "itemType", label: "Type", width: "11%" },
+  { key: "expiryDate", label: "Expires", width: "13%" },
+  { key: "status", label: "Status", width: "9%" },
+] as const;
+
+/** The most emails to list in a row. The rest are in the service's details. */
+const EMAIL_LIMIT = 2;
+
+type SortKey = (typeof PROJECT_COLUMNS)[number]["key"];
 type Sort = { key: SortKey; direction: "asc" | "desc" };
 
 const sortValue = (service: ServiceRow, key: SortKey) =>
-  key === "status" ? serviceStatus(service) : service[key];
+  key === "status"
+    ? serviceStatus(service)
+    : key === "recipients"
+      ? service.recipients.join(" ")
+      : (service[key] ?? "");
 
 function sortServices(services: ServiceRow[], { key, direction }: Sort) {
   const sign = direction === "asc" ? 1 : -1;
@@ -78,6 +96,20 @@ function Note({
   );
 }
 
+/** One email per line. */
+function Recipients({ service: { isActive, recipients } }: { service: ServiceRow }) {
+  if (recipients.length === 0) return isActive ? <Note missing>No reminder email</Note> : <Note>None</Note>;
+  const more = recipients.length - EMAIL_LIMIT;
+  return (
+    <>
+      {recipients.slice(0, EMAIL_LIMIT).map((email) => (
+        <div key={email}>{email}</div>
+      ))}
+      {more > 0 && <Note>and {more} more</Note>}
+    </>
+  );
+}
+
 /** Lists the services in the order given until the user sorts by a column. */
 export function ServicesTable({
   services,
@@ -87,6 +119,8 @@ export function ServicesTable({
   /** Where each service's own page is, such as "/dashboard/services". Its "reminders" page is below that. */
   basePath: string;
 }) {
+  const showProject = services.some((service) => service.projectName);
+  const columns = showProject ? PROJECT_COLUMNS : COLUMNS;
   const pageOf = (service: ServiceRow) => service.href ?? `${basePath}/${service.id}`;
   const [sort, setSort] = useState<Sort | null>(null);
   const [page, setPage] = useState(0);
@@ -127,8 +161,8 @@ export function ServicesTable({
               verticalAlign: "top",
               overflowWrap: "anywhere",
             },
-            // Scrolls sideways on a narrower screen, so an expiry date and its note fit on one line.
-            "@media (min-width: 641px)": { minWidth: 1080 },
+            // Scrolls sideways on a narrower screen, so that the columns keep a readable width.
+            "@media (min-width: 641px)": { minWidth: showProject ? 1240 : 1080 },
             // Stacks each row into a card, because the columns don't fit on a phone.
             "@media (max-width: 640px)": {
               "& thead": { display: "none" },
@@ -144,7 +178,7 @@ export function ServicesTable({
         >
           <TableHead>
             <TableRow>
-              {COLUMNS.map(({ key, label, width }) => {
+              {columns.map(({ key, label, width }) => {
                 const active = sort?.key === key;
                 return (
                   <TableCell
@@ -180,14 +214,11 @@ export function ServicesTable({
                     sx={{ fontWeight: 600 }}
                   >
                     {service.name}
-                    {service.projectName && <Note>{service.projectName}</Note>}
-                    {!service.isActive ? (
-                      <Note>Reminders are off</Note>
-                    ) : service.recipients.length > 0 ? (
-                      <Note>Reminds {service.recipients.join(", ")}</Note>
-                    ) : (
-                      <Note missing>No reminder email</Note>
-                    )}
+                    {!service.isActive && <Note>Reminders are off</Note>}
+                  </TableCell>
+                  {showProject && <TableCell>{service.projectName}</TableCell>}
+                  <TableCell>
+                    <Recipients service={service} />
                   </TableCell>
                   <TableCell>
                     {service.itemType}
@@ -196,13 +227,8 @@ export function ServicesTable({
                   <TableCell>
                     <time dateTime={service.expiryDate}>
                       {service.expiryText}
-                    </time>{" "}
-                    <Box
-                      component="span"
-                      sx={{ ...tone, display: "inline-block" }}
-                    >
-                      ({text})
-                    </Box>
+                    </time>
+                    <Box sx={tone}>{text}</Box>
                   </TableCell>
                   <TableCell>
                     <Chip
