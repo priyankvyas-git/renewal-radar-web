@@ -147,12 +147,15 @@ export function Form({
   action,
   fields,
   submitLabel,
+  submitVariant = "contained",
   pendingLabel,
   savedLabel = "Changes saved.",
 }: {
   action: Action;
   fields: Field[];
   submitLabel: string;
+  /** "outlined" is for an action that isn't the main one on its page. */
+  submitVariant?: "contained" | "outlined";
   pendingLabel: string;
   savedLabel?: string;
 }) {
@@ -292,7 +295,7 @@ export function Form({
       )}
       <Button
         type="submit"
-        variant="contained"
+        variant={submitVariant}
         size="large"
         loading={pending}
         loadingPosition="start"

@@ -8,8 +8,21 @@ import { saveRenewal, saveService, saveServiceReminders, saveServiceStatus, send
 const projectPath = (projectId: string) => `/projects/${encodeURIComponent(projectId)}`;
 const servicePath = (projectId: string, id: string) => `${projectPath(projectId)}/records/${encodeURIComponent(id)}`;
 
+/** Saves the details straight away, so that they are kept as a draft if the reminder is never set in the next step. */
 export async function addProjectService(projectId: string, _state: FormState, form: FormData): Promise<FormState> {
   const result = await saveService("POST", `${projectPath(projectId)}/records`, "/admin", form);
+  if (!result.id) return result;
+  redirect(`/admin${projectPath(projectId)}/services/${result.id}/reminders?new=1`);
+}
+
+/** The second step of adding a service. */
+export async function finishProjectService(
+  projectId: string,
+  id: string,
+  state: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const result = await updateProjectServiceReminders(projectId, id, state, form);
   if (!result.saved) return result;
   redirect(`/admin${projectPath(projectId)}`);
 }

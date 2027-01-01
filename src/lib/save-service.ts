@@ -20,16 +20,16 @@ const reminderSettings = (form: FormData): ReminderSettings => ({
   remindAfterExpiry: field(form, "remindAfterExpiry") === "on",
 });
 
-/** Adds or changes a service, then refreshes every page under `refresh`. Returns its `id`, or what to show if it fails. */
+/**
+ * Adds or changes a service, then refreshes every page under `refresh`. The reminder settings are saved separately: a change
+ * leaves them as they are, and a new service has no reminder days yet. Returns its `id`, or what to show if it fails.
+ */
 export async function saveService(
   method: "POST" | "PATCH",
   path: string,
   refresh: string,
   form: FormData,
 ): Promise<FormState & { id?: string }> {
-  // One entry for each selected day. The box for typing another day is usually empty. A form without the day picker has
-  // none, which leaves the days as they are, or adds the service without any.
-  const daysBefore = form.getAll("daysBefore").filter(Boolean);
   const values = {
     name: field(form, "name"),
     itemType: field(form, "itemType"),
@@ -49,8 +49,6 @@ export async function saveService(
     {
       ...values,
       recipients: splitList(values.recipients),
-      daysBefore: daysBefore.length > 0 ? daysBefore.map(Number) : undefined,
-      ...(form.has("reminderTime") && reminderSettings(form)),
       renewalCost: rupees(values.renewalCost),
     },
     refresh,

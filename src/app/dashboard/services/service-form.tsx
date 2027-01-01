@@ -24,11 +24,11 @@ export async function ServiceForm({
 
   return (
     <>
-      {/* The superadmin sets these in the form itself, and a project's own users in the next step when they add a service. */}
-      {!project && service && (
+      {/* When adding a service, these are set in the next step. */}
+      {service && (
         <p className={styles.reminders}>
           {describeReminderTimes(service)}{" "}
-          <Link href={`/dashboard/services/${service.id}/reminders`}>Change the reminder days and time</Link>
+          <Link href={`${project ? `/admin/projects/${project.id}` : "/dashboard"}/services/${service.id}/reminders`}>Change the reminder days and time</Link>
         </p>
       )}
       {/* The key starts it afresh after "Mark as renewed", so that saving can't bring the old dates back. */}
@@ -37,8 +37,6 @@ export async function ServiceForm({
         action={action}
         itemTypes={itemTypes}
         service={service}
-        reminders={project && (service ?? project.reminderSettings)}
-        reminderStep={!project && !service}
       />
     </>
   );

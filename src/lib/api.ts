@@ -79,7 +79,7 @@ export type Activity = {
   at: string;
   /** Only for "expiry_changed". */
   newExpiryDate: string | null;
-  /** Null for a reminder sent with "Send now", whose recipients are not kept. */
+  /** Null for a reminder sent with "Send reminder now", whose recipients are not kept. */
   recipients: string[] | null;
 };
 

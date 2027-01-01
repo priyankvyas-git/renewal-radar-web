@@ -13,13 +13,8 @@ import dayjs, { type Dayjs } from "dayjs";
 import "dayjs/locale/en-gb";
 import { startTransition, useActionState, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { DayPicker } from "@/components/day-picker";
 import type { FormState } from "@/components/form";
-import {
-  AfterExpirySwitch,
-  ReminderTimeField,
-} from "@/components/reminder-time-fields";
-import type { ReminderSettings, ServiceRecord } from "@/lib/api";
+import type { ServiceRecord } from "@/lib/api";
 import { earliestExpiry, MIN_EXPIRY_DAYS, today } from "@/lib/format-date";
 import { parseRupees } from "@/lib/rupees";
 import { DateChoices } from "./date-choices";
@@ -37,13 +32,6 @@ const EXPIRY_PERIODS: Period[] = [
   [1, "year"],
   [2, "year"],
 ];
-const REMINDER_PERIODS: Period[] = [
-  [1, "week"],
-  [2, "week"],
-  [1, "month"],
-  [2, "month"],
-];
-
 const describe = ([amount, unit]: Period) =>
   `${amount} ${unit}${amount === 1 ? "" : "s"}`;
 
@@ -55,16 +43,6 @@ const expiryChoices = (current?: string) =>
       label: `${current ? "+" : "In "}${describe(period)}`,
       date,
       disabled: date.isBefore(earliestExpiry(), "day"),
-    };
-  });
-
-const reminderChoices = (expiryDate: Dayjs) =>
-  REMINDER_PERIODS.map((period) => {
-    const date = expiryDate.subtract(...period);
-    return {
-      label: `${describe(period)} before`,
-      date,
-      disabled: date.isBefore(dayjs(), "day"),
     };
   });
 
@@ -81,23 +59,22 @@ const COLUMNS = {
 };
 
 /** One of the two columns. They share their rows, so that fields stay level when one beside them grows. */
-const column = (rows: number) => ({
+const COLUMN = {
   display: "grid",
   gap: 2.5,
   alignItems: "start",
   gridTemplateColumns: "minmax(0, 1fr)",
   "@container (min-width: 620px)": {
-    gridRow: `span ${rows}`,
+    gridRow: "span 3",
     gridTemplateRows: "subgrid",
   },
-});
+};
 
 type Values = {
   name: string;
   itemType: string;
   expiryDate: Dayjs | null;
   recipients: EmailList;
-  oneTimeReminderDate: Dayjs | null;
   notes: string;
   provider: string;
   issueDate: Dayjs | null;
@@ -130,18 +107,11 @@ function expiryDateError(date: Dayjs | null, current?: string) {
   if (!date) return "Expiry date is required.";
   const error = dateError(date);
   if (error) return error;
-  if (date.isBefore(earliestExpiry(), "day") && !(current && date.isSame(current, "day")))
-    return `The expiry date must be at least ${MIN_EXPIRY_DAYS} days from today.`;
-}
-
-function reminderDateError({ oneTimeReminderDate: date, expiryDate }: Values) {
   if (
-    date?.isValid() &&
-    expiryDate?.isValid() &&
-    !date.isBefore(expiryDate, "day")
+    date.isBefore(earliestExpiry(), "day") &&
+    !(current && date.isSame(current, "day"))
   )
-    return "Choose a date before the expiry date.";
-  return dateError(date);
+    return `The expiry date must be at least ${MIN_EXPIRY_DAYS} days from today.`;
 }
 
 function issueDateError({ issueDate: date, expiryDate }: Values) {
@@ -177,7 +147,6 @@ function validate(values: Values, currentExpiry?: string): Errors {
       (values.recipients.emails.length === 0
         ? "Add at least one reminder email."
         : undefined),
-    oneTimeReminderDate: reminderDateError(values),
     issueDate: issueDateError(values),
     renewalCost:
       parseRupees(values.renewalCost) === undefined
@@ -208,16 +177,10 @@ export function ServiceFields({
   action,
   itemTypes,
   service,
-  reminders,
-  reminderStep,
 }: {
   action: (state: FormState, form: FormData) => Promise<FormState>;
   itemTypes: string[];
   service?: ServiceRecord;
-  /** What the reminder settings start as, for where they are chosen here because a service has no reminder page. */
-  reminders?: ReminderSettings;
-  /** Whether saving leads on to a second step, where the reminder is set. */
-  reminderStep?: boolean;
 }) {
   const [state, submit, pending] = useActionState(action, {
     errors: [],
@@ -228,7 +191,6 @@ export function ServiceFields({
     itemType: service?.itemType ?? "",
     expiryDate: toDate(service?.expiryDate),
     recipients: { emails: service?.recipients ?? [], draft: "" },
-    oneTimeReminderDate: toDate(service?.oneTimeReminderDate),
     notes: service?.notes ?? "",
     provider: service?.provider ?? "",
     issueDate: toDate(service?.issueDate),
@@ -236,8 +198,6 @@ export function ServiceFields({
     renewalCost: service?.renewalCost?.toString() ?? "",
     renewalUrl: service?.renewalUrl ?? "",
   });
-  const [reminderTime, setReminderTime] = useState(reminders?.reminderTime ?? "");
-  const [afterExpiry, setAfterExpiry] = useState(reminders?.remindAfterExpiry ?? false);
   const [detailsOpen, setDetailsOpen] = useState(
     Boolean(
       service &&
@@ -259,16 +219,6 @@ export function ServiceFields({
   const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (pending) return;
-    // These show their own messages and take the focus when they are checked. The day picker also keeps its own selection.
-    const form = event.currentTarget;
-    const reminderInputs = [
-      ...form.querySelectorAll<HTMLInputElement>(
-        'input:is([name="daysBefore"], [name="reminderTime"])',
-      ),
-    ];
-    const remindersValid = reminderInputs.every((input) =>
-      input.checkValidity(),
-    );
     // Includes an email that was typed but not added yet, so that saving never loses it.
     const complete = { ...values, recipients: addDraft(values.recipients) };
     const found = validate(complete, service?.expiryDate);
@@ -290,14 +240,12 @@ export function ServiceFields({
       return;
     }
     setValues(complete);
-    if (!remindersValid) return;
     const data = toFormData(complete);
-    if (reminders) {
-      for (const day of new FormData(form).getAll("daysBefore"))
-        data.append("daysBefore", day);
-      data.set("reminderTime", reminderTime);
-      data.set("remindAfterExpiry", afterExpiry ? "on" : "");
-    }
+    // An extra reminder can no longer be set here, but the API clears one set earlier unless it is sent back. It has to be
+    // before the expiry date, so it is dropped if that moves to the same day or earlier.
+    const extra = service?.oneTimeReminderDate;
+    if (extra && complete.expiryDate?.isAfter(extra, "day"))
+      data.set("oneTimeReminderDate", extra);
     startTransition(() => submit(data));
   };
 
@@ -305,9 +253,6 @@ export function ServiceFields({
     error: Boolean(errors[name]),
     helperText: errors[name] ?? hint,
   });
-
-  // The reminder settings are tall, so they take two rows, and the fields after it have nothing beside them.
-  const rows = reminders ? (service ? 5 : 4) : 3;
 
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
@@ -327,7 +272,7 @@ export function ServiceFields({
         )}
         <Box sx={{ containerType: "inline-size" }}>
           <Box sx={COLUMNS}>
-            <Box sx={column(rows)}>
+            <Box sx={COLUMN}>
               <TextField
                 label="Service name"
                 name="name"
@@ -366,8 +311,7 @@ export function ServiceFields({
                       required: true,
                       ...help(
                         "expiryDate",
-                        service &&
-                          "To renew, use “Mark as renewed”. Change the date here only to correct it.",
+                        service && "Change the date here only to correct it.",
                       ),
                     },
                   }}
@@ -384,89 +328,20 @@ export function ServiceFields({
                 />
               </div>
             </Box>
-            <Box sx={column(rows)}>
+            <Box sx={COLUMN}>
               <EmailChips
                 value={values.recipients}
                 onChange={(value) => set("recipients", value)}
                 error={values.recipients.error ?? errors.recipients}
                 hint="Who handles this service. Press Enter after each email."
               />
-              {reminders && (
-                <Box
-                  sx={{
-                    display: "grid",
-                    gap: 2.5,
-                    padding: 2,
-                    border: "1px solid var(--primary)",
-                    borderRadius: "12px",
-                    backgroundColor: "var(--primary-soft)",
-                    "@container (min-width: 620px)": { gridRow: "span 2" },
-                  }}
-                >
-                  <DayPicker
-                    id="daysBefore"
-                    name="daysBefore"
-                    label="Remind before expiry *"
-                    hint="Select 1 to 10. One is also sent on the expiry day, and days already past are skipped."
-                    defaultDays={service?.daysBefore ?? []}
-                  />
-                  <ReminderTimeField
-                    value={reminderTime}
-                    onChange={setReminderTime}
-                  />
-                  <AfterExpirySwitch
-                    checked={afterExpiry}
-                    onChange={setAfterExpiry}
-                  />
-                </Box>
-              )}
-              {/* Left out when adding a service, where the reminder days are enough. */}
-              {service && (
-                <div>
-                  <DatePicker
-                    sx={{ width: "100%" }}
-                    label="Other reminder date (optional)"
-                    value={values.oneTimeReminderDate}
-                    onChange={(date) => set("oneTimeReminderDate", date)}
-                    minDate={dayjs()}
-                    maxDate={
-                      values.expiryDate?.isValid()
-                        ? values.expiryDate.subtract(1, "day")
-                        : MAX_DATE
-                    }
-                    views={["year", "month", "day"]}
-                    openTo="day"
-                    slotProps={{
-                      field: { clearable: true },
-                      textField: help(
-                        "oneTimeReminderDate",
-                        "One extra reminder, sent only once on this date at this service’s reminder time. Must be before the expiry date.",
-                      ),
-                    }}
-                  />
-                  {values.expiryDate?.isValid() && (
-                    <DateChoices
-                      label="Quick reminder dates"
-                      choices={reminderChoices(values.expiryDate)}
-                      value={values.oneTimeReminderDate}
-                      onChoose={(date) => set("oneTimeReminderDate", date)}
-                    />
-                  )}
-                </div>
-              )}
               <TextField
                 label="Notes (optional)"
                 name="notes"
                 multiline
                 minRows={3}
-                sx={
-                  // Takes the row left free by the other reminder date, so that no gap opens beside it.
-                  service || reminders
-                    ? undefined
-                    : {
-                        "@container (min-width: 620px)": { gridRow: "span 2" },
-                      }
-                }
+                // Beside the type and the expiry date, so that no gap opens next to them.
+                sx={{ "@container (min-width: 620px)": { gridRow: "span 2" } }}
                 autoComplete="off"
                 value={values.notes}
                 onChange={(event) => set("notes", event.target.value)}
@@ -574,13 +449,7 @@ export function ServiceFields({
           loading={pending}
           loadingPosition="start"
         >
-          {pending
-            ? "Saving…"
-            : service
-              ? "Save service"
-              : reminderStep
-                ? "Next: Reminder"
-                : "Add service"}
+          {pending ? "Saving…" : service ? "Save service" : "Next: Reminder"}
         </Button>
       </Stack>
     </LocalizationProvider>

@@ -40,14 +40,15 @@ export function ServiceEditor({
           <h1>{service.name}</h1>
           <p>{service.itemType}, expires {formatDate(service.expiryDate)}</p>
         </div>
-        <div className={styles.quickActions}>
+        <div className={`${styles.panel} ${styles.quickActions}`}>
           <div className={styles.quickButtons}>
             <StatusSwitch name={service.name} isActive={service.isActive} label={status} toggle={toggle} />
             {canSend && (
               <Form
                 action={send}
                 fields={[]}
-                submitLabel="Send now"
+                submitLabel="Send reminder now"
+                submitVariant="outlined"
                 pendingLabel="Sending…"
                 savedLabel="Reminder sent."
               />
@@ -58,7 +59,7 @@ export function ServiceEditor({
             {!service.isActive &&
               "No reminders are sent while inactive, and missed ones are not sent later."}
             {canSend &&
-              `Send now emails ${new Intl.ListFormat("en-GB").format(service.recipients)}. Save any changes first.`}
+              `The reminder goes to ${new Intl.ListFormat("en-GB").format(service.recipients)}. Save any changes first.`}
             {canSend &&
               service.lastManualReminderAt &&
               ` Last sent on ${formatDate(service.lastManualReminderAt)}.`}
@@ -92,7 +93,7 @@ export function ServiceEditor({
             <p className={styles.reminders}>
               Use this once the renewal is paid. The current expiry date, {formatDate(service.expiryDate)}, is kept in the
               history. Save any other changes first.
-              {service.oneTimeReminderDate && " The other reminder date is cleared, because it was for the current expiry date."}
+              {service.oneTimeReminderDate && " The extra reminder is cleared, because it was for the current expiry date."}
             </p>
             {service.renewalUrl && (
               <p className={styles.link}>
