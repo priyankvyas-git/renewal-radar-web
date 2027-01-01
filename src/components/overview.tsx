@@ -7,6 +7,7 @@ import type { Activity } from "@/lib/api";
 import { expiryNote, SOON_DAYS } from "@/lib/expiry-note";
 import { daysUntil, formatDate, formatDateTime, monthsFromNow } from "@/lib/format-date";
 import styles from "./overview.module.css";
+import { ShowMoreList } from "./show-more-list";
 
 /** The coloured top of a dashboard. `children` is an action, such as a link. */
 export function Banner({
@@ -164,31 +165,28 @@ function describeActivity({ type, newExpiryDate, recipients }: Activity) {
   }
 }
 
-/** `projectName` is only given where the list covers more than one project. */
+/** Shows the latest one, and the others on request. `projectName` is only given where the list covers more than one project. */
 export function ActivityList({ activity }: { activity: (Activity & { href: string; projectName?: string })[] }) {
   if (activity.length === 0) {
     return <p className={styles.none}>New services, date changes and reminders will show here.</p>;
   }
-  return (
-    <ul className={styles.list}>
-      {activity.map((item) => {
-        const { text, Icon, tone } = describeActivity(item);
-        return (
-          <li key={`${item.type} ${item.recordId} ${item.at}`} className={styles.event}>
-            <span className={`${styles.icon} ${styles.small} ${styles[tone]}`}>
-              <Icon fontSize="small" />
-            </span>
-            <div>
-              <Link href={item.href}>{item.recordName}</Link>
-              <p className={styles.what}>{text}</p>
-              <p>
-                {item.projectName && `${item.projectName}, `}
-                <time dateTime={item.at}>{formatDateTime(item.at)}</time>
-              </p>
-            </div>
-          </li>
-        );
-      })}
-    </ul>
-  );
+  const items = activity.map((item) => {
+    const { text, Icon, tone } = describeActivity(item);
+    return (
+      <li key={`${item.type} ${item.recordId} ${item.at}`} className={styles.event}>
+        <span className={`${styles.icon} ${styles.small} ${styles[tone]}`}>
+          <Icon fontSize="small" />
+        </span>
+        <div>
+          <Link href={item.href}>{item.recordName}</Link>
+          <p className={styles.what}>{text}</p>
+          <p>
+            {item.projectName && `${item.projectName}, `}
+            <time dateTime={item.at}>{formatDateTime(item.at)}</time>
+          </p>
+        </div>
+      </li>
+    );
+  });
+  return <ShowMoreList first={items[0]} rest={items.slice(1)} restCount={items.length - 1} />;
 }

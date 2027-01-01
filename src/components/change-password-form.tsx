@@ -1,4 +1,5 @@
 import { changePassword } from "@/lib/change-password";
+import { PASSWORD_HINT } from "@/lib/password-rules";
 import { Form } from "./form";
 
 /** Changes the password of whoever is logged in, whether a project user or the superadmin. */
@@ -15,6 +16,7 @@ export function ChangePasswordForm() {
           label: "Current password",
           type: "password",
           autoComplete: "current-password",
+          // Passwords set before the limit became 64 can be longer.
           maxLength: 128,
         },
         {
@@ -22,9 +24,10 @@ export function ChangePasswordForm() {
           label: "New password",
           type: "password",
           autoComplete: "new-password",
-          hint: "At least 8 characters.",
+          hint: PASSWORD_HINT,
+          strongPassword: true,
           minLength: 8,
-          maxLength: 128,
+          maxLength: 64,
         },
         {
           name: "confirmPassword",
@@ -32,7 +35,7 @@ export function ChangePasswordForm() {
           type: "password",
           autoComplete: "new-password",
           minLength: 8,
-          maxLength: 128,
+          maxLength: 64,
         },
       ]}
     />

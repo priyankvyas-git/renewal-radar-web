@@ -7,11 +7,17 @@ import Chip from "@mui/material/Chip";
 import IconButton from "@mui/material/IconButton";
 import TextField from "@mui/material/TextField";
 import { useRef } from "react";
+import { EMAIL_PATTERN } from "@/lib/email-pattern";
+import { limitMessage } from "@/lib/limit-message";
 
 // The API enforces the same limits.
 const MAX_EMAILS = 10;
-const MAX_LENGTH = 254;
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MAX_LENGTH = 100;
+const EMAIL = new RegExp(`^${EMAIL_PATTERN}$`);
+
+/** Cuts each email to the longest allowed, but not the whole text, because a pasted list can be longer. */
+const limitEach = (text: string) =>
+  text.replace(/[^\s,;]+/g, (email) => email.slice(0, MAX_LENGTH));
 
 /** The emails added so far, and the text typed but not added yet. */
 export type EmailList = { emails: string[]; draft: string; error?: string };
@@ -51,6 +57,9 @@ export function EmailChips({
   const input = useRef<HTMLInputElement>(null);
   const { emails, draft } = value;
   const full = emails.length >= MAX_EMAILS;
+  const longest = draft
+    .split(/[\s,;]+/)
+    .reduce((a, b) => (b.length > a.length ? b : a), "");
 
   const add = () => {
     onChange(addDraft(value));
@@ -68,7 +77,9 @@ export function EmailChips({
           placeholder="name@example.com"
           inputRef={input}
           value={draft}
-          onChange={(event) => onChange({ emails, draft: event.target.value })}
+          onChange={(event) =>
+            onChange({ emails, draft: limitEach(event.target.value) })
+          }
           onKeyDown={(event) => {
             if (event.key !== "Enter" && event.key !== ",") return;
             event.preventDefault();
@@ -79,7 +90,7 @@ export function EmailChips({
             error ??
             (full
               ? "That’s the most you can add. Remove one to add another."
-              : hint)
+              : (limitMessage(longest, MAX_LENGTH) ?? hint))
           }
           slotProps={{ htmlInput: { inputMode: "email" } }}
         />

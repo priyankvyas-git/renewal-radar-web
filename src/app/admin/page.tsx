@@ -43,13 +43,20 @@ export default async function AdminDashboardPage() {
         tiles={[
           { label: "Projects", value: totals.projects, Icon: ProjectsIcon, tone: "primary", href: "/admin/projects" },
           { label: "Users", value: totals.users, Icon: PeopleIcon, tone: "primary", href: "/admin/users" },
-          { label: "Services", value: totals.records, Icon: ServicesIcon, tone: "primary" },
-          { label: "Expired services", value: expired, Icon: ExpiredIcon, tone: expired ? "error" : "neutral" },
+          { label: "Services", value: totals.records, Icon: ServicesIcon, tone: "primary", href: "/admin/services" },
+          {
+            label: "Expired services",
+            value: expired,
+            Icon: ExpiredIcon,
+            tone: expired ? "error" : "neutral",
+            href: "/admin/services?show=expired",
+          },
           {
             label: `Expiring within ${SOON_DAYS} days`,
             value: expiringSoon,
             Icon: SoonIcon,
             tone: expiringSoon ? "warning" : "neutral",
+            href: "/admin/services?show=soon",
           },
           {
             label: "Failed emails, last 7 days",
@@ -85,6 +92,11 @@ export default async function AdminDashboardPage() {
           <Card title="Upcoming expiries" aside={<span className={overview.count}>Active services by month</span>}>
             <ExpiryChart counts={new Map(totals.expiryMonths.map(({ month, count }) => [month, count]))} />
           </Card>
+        </div>
+        <div className={overview.stack}>
+          <Card title="Recent activity">
+            <ActivityList activity={activity.map((item) => ({ ...item, href: `/admin/projects/${item.projectId}` }))} />
+          </Card>
           <Card title="Newest projects" aside={<Link href="/admin/projects">All projects</Link>}>
             {projects.length === 0 ? (
               <p className={overview.none}>A project appears here when you create one or someone signs up.</p>
@@ -107,9 +119,6 @@ export default async function AdminDashboardPage() {
             )}
           </Card>
         </div>
-        <Card title="Recent activity">
-          <ActivityList activity={activity.map((item) => ({ ...item, href: `/admin/projects/${item.projectId}` }))} />
-        </Card>
       </div>
     </>
   );

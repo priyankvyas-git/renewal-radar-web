@@ -14,7 +14,8 @@ export default function LoginPage() {
         submitLabel="Log in"
         pendingLabel="Logging in…"
         fields={[
-          { name: "email", label: "Email", type: "email", autoComplete: "email" },
+          // Longer than sign-up allows, so that accounts made before its limits were lowered can still log in.
+          { name: "email", label: "Email", type: "email", autoComplete: "email", maxLength: 254 },
           { name: "password", label: "Password", type: "password", autoComplete: "current-password", maxLength: 128 },
         ]}
       />

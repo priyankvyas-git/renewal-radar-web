@@ -26,6 +26,10 @@ export type ServiceRow = ServiceRecord & {
   expiryText: string;
   createdText: string;
   daysLeft: number;
+  /** Only given where the list covers more than one project. */
+  projectName?: string;
+  /** The service's own page, if it is not below the table's `basePath`. */
+  href?: string;
 };
 
 const PAGE_SIZES = [10, 25, 50];
@@ -83,6 +87,7 @@ export function ServicesTable({
   /** Where each service's own page is, such as "/dashboard/services". Its "reminders" page is below that. */
   basePath: string;
 }) {
+  const pageOf = (service: ServiceRow) => service.href ?? `${basePath}/${service.id}`;
   const [sort, setSort] = useState<Sort | null>(null);
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
@@ -175,6 +180,7 @@ export function ServicesTable({
                     sx={{ fontWeight: 600 }}
                   >
                     {service.name}
+                    {service.projectName && <Note>{service.projectName}</Note>}
                     {!service.isActive ? (
                       <Note>Reminders are off</Note>
                     ) : service.recipients.length > 0 ? (
@@ -224,7 +230,7 @@ export function ServicesTable({
                     </Tooltip>
                     <Button
                       size="small"
-                      href={`${basePath}/${service.id}`}
+                      href={pageOf(service)}
                       aria-label={`Edit ${service.name}`}
                       sx={{
                         minWidth: 0,
@@ -236,7 +242,7 @@ export function ServicesTable({
                     </Button>
                     <Button
                       size="small"
-                      href={`${basePath}/${service.id}/reminders`}
+                      href={`${pageOf(service)}/reminders`}
                       aria-label={`Reminder settings for ${service.name}`}
                       sx={{ minWidth: 0, marginTop: "-4px", fontSize: 15 }}
                     >
@@ -268,7 +274,7 @@ export function ServicesTable({
         <ServiceDetails
           service={viewed}
           open={viewing}
-          href={`${basePath}/${viewed.id}`}
+          href={pageOf(viewed)}
           onClose={() => setViewing(false)}
         />
       )}

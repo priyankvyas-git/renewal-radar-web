@@ -46,10 +46,11 @@ export default async function EditProjectPage({
               {
                 name: "name",
                 label: "Project name",
+                nameRule: "letterOrNumber",
                 autoComplete: "off",
                 defaultValue: project.name,
                 minLength: 2,
-                maxLength: 120,
+                maxLength: 80,
               },
             ]}
           />
@@ -65,10 +66,11 @@ export default async function EditProjectPage({
                 {
                   name: "name",
                   label: "Name",
+                  nameRule: "letter",
                   autoComplete: "off",
                   defaultValue: user.name,
                   minLength: 2,
-                  maxLength: 120,
+                  maxLength: 80,
                 },
                 {
                   name: "email",
@@ -77,7 +79,7 @@ export default async function EditProjectPage({
                   autoComplete: "off",
                   defaultValue: user.email,
                   hint: "This person logs in with this email.",
-                  maxLength: 254,
+                  maxLength: 100,
                 },
               ]}
             />

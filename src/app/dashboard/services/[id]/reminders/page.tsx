@@ -43,7 +43,6 @@ export default async function ServiceRemindersPage({
       </p>
       {isNew && <AddServiceSteps current={2} />}
       <ReminderSettingsForm
-        settings={service}
         service={service}
         daysLeft={daysLeft}
         action={(isNew ? finishService : updateServiceReminders).bind(null, service.id)}

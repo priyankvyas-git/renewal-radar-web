@@ -2,7 +2,6 @@
 
 import DashboardIcon from "@mui/icons-material/DashboardOutlined";
 import FolderIcon from "@mui/icons-material/FolderOutlined";
-import NotificationsIcon from "@mui/icons-material/NotificationsOutlined";
 import PeopleIcon from "@mui/icons-material/PeopleOutlined";
 import ServicesIcon from "@mui/icons-material/DnsOutlined";
 import SettingsIcon from "@mui/icons-material/SettingsOutlined";
@@ -16,8 +15,8 @@ type NavLink = { href: string; label: string; Icon: typeof FolderIcon; exact?: b
 const ADMIN_LINKS: NavLink[] = [
   { href: "/admin", label: "Dashboard", Icon: DashboardIcon, exact: true },
   { href: "/admin/projects", label: "Projects", Icon: FolderIcon },
+  { href: "/admin/services", label: "Services", Icon: ServicesIcon },
   { href: "/admin/users", label: "Users", Icon: PeopleIcon },
-  { href: "/admin/reminders", label: "Reminders", Icon: NotificationsIcon },
   { href: "/admin/settings", label: "Settings", Icon: SettingsIcon },
 ];
 

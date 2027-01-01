@@ -47,7 +47,6 @@ export default async function ProjectServiceRemindersPage({
       </p>
       {isNew && <AddServiceSteps current={2} />}
       <ReminderSettingsForm
-        settings={service}
         service={service}
         serviceHref={`${projectPath}/services/${service.id}`}
         daysLeft={daysLeft}

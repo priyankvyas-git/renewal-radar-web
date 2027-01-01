@@ -21,7 +21,6 @@ export type Project = {
   name: string;
   createdAt: string;
   users: { id: string; name: string; email: string }[];
-  reminderSettings: ReminderSettings;
 };
 
 /** Something that expires. Dates are plain calendar dates, such as "2027-03-31". */
@@ -51,7 +50,7 @@ export type ServiceRecord = ReminderSettings & {
   createdAt: string;
 };
 
-/** Each service has its own. A project also has these, which are what its new services start with. */
+/** Each service has its own. A new one starts with its project's, which the API fills in. */
 export type ReminderSettings = {
   remindAfterExpiry: boolean;
   /** India time, such as "09:30". The expiry-day reminder is always sent at 00:00 instead. */

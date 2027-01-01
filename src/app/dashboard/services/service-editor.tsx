@@ -129,10 +129,10 @@ export function ServiceEditor({
                   optional: true,
                   autoComplete: "off",
                   inputMode: "decimal",
-                  maxLength: 20,
+                  maxLength: 15,
                   hint: service.renewalCost === null ? undefined : `Expected cost: ${formatRupees(service.renewalCost)}`,
                 },
-                { name: "invoiceNumber", label: "Invoice number", optional: true, autoComplete: "off", maxLength: 100 },
+                { name: "invoiceNumber", label: "Invoice number", optional: true, autoComplete: "off", maxLength: 50 },
               ]}
               submitLabel="Mark as renewed"
               pendingLabel="Saving…"

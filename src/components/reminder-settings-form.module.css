@@ -7,10 +7,6 @@
   max-width: 1080px;
 }
 
-.single {
-  max-width: 640px;
-}
-
 .panel {
   border: 1px solid var(--border);
   border-radius: 12px;

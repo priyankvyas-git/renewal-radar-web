@@ -6,7 +6,11 @@ import Stack from "@mui/material/Stack";
 import TextField, { type TextFieldProps } from "@mui/material/TextField";
 import dynamic from "next/dynamic";
 import { useActionState, useId, useState } from "react";
+import { EMAIL_PATTERN } from "@/lib/email-pattern";
 import { encryptPassword } from "@/lib/encrypt-password";
+import { limitMessage } from "@/lib/limit-message";
+import { namePattern, nameRuleMessage, type NameRule } from "@/lib/name-rules";
+import { PASSWORD_PATTERN, passwordError } from "@/lib/password-rules";
 
 /** Errors to show, plus the values to refill the form with (never a password). */
 export type FormState = {
@@ -19,6 +23,10 @@ type Field = {
   name: string;
   label: string;
   type?: "text" | "email" | "password" | "date" | "textarea";
+  /** For choosing a password, not for entering an existing one: requires a mix of characters. */
+  strongPassword?: boolean;
+  /** For a name: what it has to contain. */
+  nameRule?: NameRule;
   /** For an email field: allows several addresses, separated by commas. */
   multiple?: boolean;
   /** Shows a dropdown of these values, plus "Other", which asks for a new one. */
@@ -48,17 +56,27 @@ type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 const OTHER = " other";
 
 /** The message to show under a field, or "" when its value is valid. */
-function validationMessage(input: Control, label: string) {
+function validationMessage(
+  input: Control,
+  { label, nameRule }: Pick<Field, "label" | "nameRule">,
+) {
   const { validity } = input;
   if (validity.customError) return input.validationMessage;
   // An incomplete or impossible date.
   if (validity.badInput || validity.rangeUnderflow || validity.rangeOverflow)
     return "Enter a valid date.";
   if (validity.valueMissing) return `${label} is required.`;
-  if (validity.typeMismatch && input.type === "email")
-    return "Enter a valid email address.";
+  if (
+    (validity.typeMismatch || validity.patternMismatch) &&
+    input.type === "email"
+  )
+    return "Enter a valid email address, such as name@example.com.";
   if (validity.tooShort && "minLength" in input)
     return `${label} must be at least ${input.minLength} characters.`;
+  if (validity.patternMismatch && nameRule)
+    return nameRuleMessage(label, nameRule);
+  // Only emails and names, handled above, and new passwords have a pattern.
+  if (validity.patternMismatch) return passwordError(input.value, label);
   return input.validationMessage;
 }
 
@@ -178,10 +196,16 @@ export function Form({
   const formId = useId();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
-  const validate = (input: Control, label: string) =>
+  /** Shown under each field that is as long as it can be. */
+  const [limits, setLimits] = useState<Record<string, string | undefined>>({});
+
+  const validate = (
+    input: Control,
+    field: Pick<Field, "label" | "nameRule">,
+  ) =>
     setFieldErrors((current) => ({
       ...current,
-      [input.name]: validationMessage(input, label),
+      [input.name]: validationMessage(input, field),
     }));
 
   return (
@@ -190,7 +214,10 @@ export function Form({
       action={formAction}
       spacing={2.5}
       onChange={() => setEdited(true)}
-      onSubmit={() => setEdited(false)}
+      onSubmit={() => {
+        setEdited(false);
+        setLimits({});
+      }}
     >
       <div>
         {state.errors.length > 0 && (
@@ -219,6 +246,8 @@ export function Form({
           options,
           optional,
           autoComplete,
+          strongPassword,
+          nameRule,
           ...input
         }) => {
           const id = `${formId}-${name}`;
@@ -227,7 +256,7 @@ export function Form({
             // Replaces the browser's popup, which also means focusing the first invalid field ourselves.
             event.preventDefault();
             const control = event.currentTarget;
-            validate(control, label);
+            validate(control, { label, nameRule });
             if (
               control.form?.querySelector(
                 ":is(input, select, textarea):invalid",
@@ -244,15 +273,26 @@ export function Form({
             autoComplete,
             defaultValue: value,
             error: Boolean(fieldErrors[name]),
-            helperText: fieldErrors[name] || hint,
+            helperText: fieldErrors[name] || limits[name] || hint,
             onChange: (event) => {
-              if (fieldErrors[name]) validate(event.target, label);
+              const { maxLength } = input;
+              if (maxLength) {
+                const message = limitMessage(event.target.value, maxLength);
+                setLimits((current) => ({ ...current, [name]: message }));
+              }
+              if (fieldErrors[name]) validate(event.target, { label, nameRule });
             },
             slotProps: {
               // React resets the form after each submit without MUI noticing, so a label that moves could cover a value.
               inputLabel: { shrink: true },
               htmlInput: {
                 ...input,
+                pattern:
+                  type === "email"
+                    ? EMAIL_PATTERN
+                    : strongPassword
+                      ? PASSWORD_PATTERN
+                      : nameRule && namePattern(nameRule),
                 onInvalid,
               },
             },
@@ -282,7 +322,7 @@ export function Form({
                 helperText={fieldErrors[name] || hint}
                 onChange={(control) => {
                   setEdited(true);
-                  if (fieldErrors[name]) validate(control, label);
+                  if (fieldErrors[name]) validate(control, { label, nameRule });
                 }}
                 onInvalid={onInvalid}
               />

@@ -16,6 +16,8 @@ import { flushSync } from "react-dom";
 import type { FormState } from "@/components/form";
 import type { ServiceRecord } from "@/lib/api";
 import { earliestExpiry, MIN_EXPIRY_DAYS, today } from "@/lib/format-date";
+import { limitMessage } from "@/lib/limit-message";
+import { nameError, tidySpaces } from "@/lib/name-rules";
 import { parseRupees } from "@/lib/rupees";
 import { DateChoices } from "./date-choices";
 import { addDraft, EmailChips, type EmailList } from "./email-chips";
@@ -83,12 +85,22 @@ type Values = {
   renewalCost: string;
   renewalUrl: string;
 };
+
+/** The most characters each field takes. The API enforces the same limits, except for the cost. */
+const MAX_LENGTHS = {
+  name: 100,
+  notes: 500,
+  provider: 80,
+  renewalCost: 20,
+  renewalUrl: 500,
+};
 type Errors = Partial<Record<keyof Values, string>>;
 
 function textError(value: string, label: string, min: number) {
   const { length } = value.trim();
   if (length === 0) return `${label} is required.`;
   if (length < min) return `${label} must be at least ${min} characters.`;
+  return nameError(value, label, "letterOrNumber");
 }
 
 function dateError(date: Dayjs | null) {
@@ -150,7 +162,7 @@ function validate(values: Values, currentExpiry?: string): Errors {
     issueDate: issueDateError(values),
     renewalCost:
       parseRupees(values.renewalCost) === undefined
-        ? "Enter an amount such as 2000 or 1999.50."
+        ? "Enter an amount such as 2000 or 1999.50, with up to 10 digits before the decimal point."
         : undefined,
     renewalUrl: urlError(values.renewalUrl),
   };
@@ -220,7 +232,12 @@ export function ServiceFields({
     event.preventDefault();
     if (pending) return;
     // Includes an email that was typed but not added yet, so that saving never loses it.
-    const complete = { ...values, recipients: addDraft(values.recipients) };
+    const complete = {
+      ...values,
+      name: tidySpaces(values.name),
+      itemType: tidySpaces(values.itemType),
+      recipients: addDraft(values.recipients),
+    };
     const found = validate(complete, service?.expiryDate);
     if (Object.values(found).some(Boolean)) {
       flushSync(() => {
@@ -253,6 +270,8 @@ export function ServiceFields({
     error: Boolean(errors[name]),
     helperText: errors[name] ?? hint,
   });
+  const limitedHelp = (name: keyof typeof MAX_LENGTHS, hint: string) =>
+    help(name, limitMessage(values[name], MAX_LENGTHS[name]) ?? hint);
 
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
@@ -280,8 +299,8 @@ export function ServiceFields({
                 autoComplete="off"
                 value={values.name}
                 onChange={(event) => set("name", event.target.value)}
-                slotProps={{ htmlInput: { maxLength: 200 } }}
-                {...help(
+                slotProps={{ htmlInput: { maxLength: MAX_LENGTHS.name } }}
+                {...limitedHelp(
                   "name",
                   "For example, example.com or Production server",
                 )}
@@ -345,8 +364,8 @@ export function ServiceFields({
                 autoComplete="off"
                 value={values.notes}
                 onChange={(event) => set("notes", event.target.value)}
-                slotProps={{ htmlInput: { maxLength: 2000 } }}
-                {...help(
+                slotProps={{ htmlInput: { maxLength: MAX_LENGTHS.notes } }}
+                {...limitedHelp(
                   "notes",
                   "Don’t store passwords or other login details here.",
                 )}
@@ -374,8 +393,8 @@ export function ServiceFields({
                 autoComplete="off"
                 value={values.provider}
                 onChange={(event) => set("provider", event.target.value)}
-                slotProps={{ htmlInput: { maxLength: 120 } }}
-                {...help(
+                slotProps={{ htmlInput: { maxLength: MAX_LENGTHS.provider } }}
+                {...limitedHelp(
                   "provider",
                   "Who it is bought from, such as GoDaddy or Let’s Encrypt",
                 )}
@@ -422,9 +441,15 @@ export function ServiceFields({
                 value={values.renewalCost}
                 onChange={(event) => set("renewalCost", event.target.value)}
                 slotProps={{
-                  htmlInput: { inputMode: "decimal", maxLength: 20 },
+                  htmlInput: {
+                    inputMode: "decimal",
+                    maxLength: MAX_LENGTHS.renewalCost,
+                  },
                 }}
-                {...help("renewalCost", "What you expect to pay next time.")}
+                {...limitedHelp(
+                  "renewalCost",
+                  "What you expect to pay next time.",
+                )}
               />
               <TextField
                 label="Renewal link"
@@ -433,8 +458,8 @@ export function ServiceFields({
                 autoComplete="off"
                 value={values.renewalUrl}
                 onChange={(event) => set("renewalUrl", event.target.value)}
-                slotProps={{ htmlInput: { maxLength: 2000 } }}
-                {...help(
+                slotProps={{ htmlInput: { maxLength: MAX_LENGTHS.renewalUrl } }}
+                {...limitedHelp(
                   "renewalUrl",
                   "The page where you renew it. Included in each reminder.",
                 )}

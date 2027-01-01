@@ -12,6 +12,7 @@ import InputAdornment from "@mui/material/InputAdornment";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import { useState } from "react";
+import { limitMessage } from "@/lib/limit-message";
 
 /** The standard types. A project's own types share one icon. */
 const ICONS: Record<string, typeof Language> = {
@@ -26,7 +27,7 @@ const OTHER = " other";
 const labelFor = (option: string) => (option === OTHER ? "Other (add a new one)" : option);
 
 const MIN_LENGTH = 2;
-const MAX_LENGTH = 80;
+const MAX_LENGTH = 50;
 const filter = createFilterOptions<string>();
 
 /**
@@ -47,6 +48,7 @@ export function TypePicker({
   helperText: string;
 }) {
   const [other, setOther] = useState(false);
+  const [search, setSearch] = useState("");
   const known = other || !value || itemTypes.includes(value) ? itemTypes : [...itemTypes, value];
   const options = [...known, OTHER];
   const SelectedIcon = other ? AddCircleOutlined : iconFor(value);
@@ -59,6 +61,7 @@ export function TypePicker({
         setOther(next === OTHER);
         onChange(next === OTHER ? "" : (next ?? ""));
       }}
+      onInputChange={(_event, text) => setSearch(text)}
       getOptionLabel={labelFor}
       autoHighlight
       filterOptions={(_all, state) => {
@@ -87,7 +90,7 @@ export function TypePicker({
           name="itemType"
           required
           error={!other && error}
-          helperText={other ? undefined : helperText}
+          helperText={other ? undefined : error ? helperText : (limitMessage(search, MAX_LENGTH) ?? helperText)}
           slotProps={{
             ...params.slotProps,
             input: {
@@ -117,7 +120,11 @@ export function TypePicker({
           value={value}
           onChange={(event) => onChange(event.target.value)}
           error={error}
-          helperText={error ? helperText : "For example, Licence. It is kept for the whole project."}
+          helperText={
+            error
+              ? helperText
+              : (limitMessage(value, MAX_LENGTH) ?? "For example, Licence. It is kept for the whole project.")
+          }
           slotProps={{ htmlInput: { maxLength: MAX_LENGTH } }}
         />
       )}

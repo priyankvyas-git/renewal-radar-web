@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Form } from "@/components/form";
+import { PASSWORD_HINT } from "@/lib/password-rules";
 import { signup } from "../actions";
 
 export const metadata: Metadata = { title: "Sign up | Renewal Radar" };
@@ -14,17 +15,18 @@ export default function SignupPage() {
         submitLabel="Create account"
         pendingLabel="Creating account…"
         fields={[
-          { name: "projectName", label: "Project name", autoComplete: "organization", minLength: 2, maxLength: 120 },
-          { name: "name", label: "Your name", autoComplete: "name", minLength: 2, maxLength: 120 },
-          { name: "email", label: "Email", type: "email", autoComplete: "email", maxLength: 254 },
+          { name: "projectName", label: "Project name", autoComplete: "organization", nameRule: "letterOrNumber", minLength: 2, maxLength: 80 },
+          { name: "name", label: "Your name", autoComplete: "name", nameRule: "letter", minLength: 2, maxLength: 80 },
+          { name: "email", label: "Email", type: "email", autoComplete: "email", maxLength: 100 },
           {
             name: "password",
             label: "Password",
             type: "password",
             autoComplete: "new-password",
-            hint: "At least 8 characters",
+            hint: PASSWORD_HINT,
+            strongPassword: true,
             minLength: 8,
-            maxLength: 128,
+            maxLength: 64,
           },
         ]}
       />
